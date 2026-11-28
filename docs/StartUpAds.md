@@ -5,7 +5,7 @@ Surge 远程模块：
 https://raw.githubusercontent.com/syutsun/Surge/main/Module/StartUpAds.sgmodule
 
 Surge「模块 → 安装新模块」粘贴该 URL 即可；开启 MITM 并安装、信任证书。
-仅转换 https://ddgksf2013.top/rewrite/StartUpAds.conf ，保留原作者署名、规则、脚本引用和 MITM 域名，不合并其他项目的应用补丁。
+基础规则转换自 https://ddgksf2013.top/rewrite/StartUpAds.conf ，保留原作者署名、规则、脚本引用和 MITM 域名。携程部分使用 [奶思的 Ctrip.sgmodule](https://github.com/fmz200/wool_scripts/blob/main/Surge/module/split/partX/Ctrip.sgmodule)。每次校验墨鱼转换结果后，移除墨鱼的携程分组，按段插入携程上游的规则及备注，再合并并去重 MITM 主机名。智行火车票等其他应用仍跟随墨鱼。
 转换器生成的静态辅助脚本仍由 Script Hub 官方 GitHub 提供；Surge 无需安装 Script Hub 工具模块。
 
 ## 更新
@@ -24,10 +24,10 @@ GitHub Actions 每 24 小时检查，计划时间为北京时间每天 08:00（G
 采用 Script-Hub-Org/Script-Hub 的原始 Rewrite-Parser.js（GPL-3.0）：
 https://github.com/Script-Hub-Org/Script-Hub/tree/b8e405cba4e751feaacda97f2148bf3590b5c92d
 固定版本并校验 SHA-256；运行时下载，不在此仓库复制其源码。
-只增加 Surge 格式需要的唯一脚本名称和 binary-body-mode 标记，不增加应用去广告规则。
+只增加 Surge 格式需要的唯一脚本名称和 binary-body-mode 标记。
 还原并逐条校验上游原始 URL 正则、处理动作、原脚本地址、替换参数，以及完整分流和 MITM 域名。
 校验不只比较总数：同数量的规则被替换、脚本链接或参数被改动也会拒绝发布。
-被上游注释的规则保持停用。上游脚本内容通过 URL 引用，不执行、不解密、不合并第三方补丁。
+被上游注释的规则保持停用。上游脚本内容通过 URL 引用，不执行、不解密。
 
 自动构建校验不能替代 iPhone/iPad 上的 Surge 实际功能测试。
 

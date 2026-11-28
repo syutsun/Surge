@@ -1,4 +1,4 @@
-// Build only ddgksf2013's original StartUpAds rules. No supplementary ad rules.
+// Validate the Moyu conversion before replacing its Ctrip group.
 import { createHash } from 'node:crypto';
 import { writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -191,6 +191,62 @@ export async function build({ source, parser, getText }) {
     '', body.trim(), ''
   ].join('\n').replace(/[ \t]+$/gm, '');
 }
+export const CTRIP = 'https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ctrip.sgmodule';
+
+export function mergeCtrip(base, upstream) {
+  const blocks = new Map();
+  let section;
+  for (const raw of upstream.trim().split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line.startsWith('[')) {
+      if (!['[URL Rewrite]', '[Map Local]', '[MITM]'].includes(line) || blocks.has(line))
+        throw new Error('Unexpected Ctrip section: ' + line);
+      section = line;
+      blocks.set(section, []);
+    } else if (section) {
+      blocks.get(section).push(raw);
+    } else if (active(line)) {
+      throw new Error('Invalid Ctrip module header');
+    }
+  }
+  const mitmLines = (blocks.get('[MITM]') || []).filter(active);
+  const hostPattern = /^hostname\s*=\s*%APPEND%\s+(.+)$/;
+  if (mitmLines.length !== 1 || !hostPattern.test(mitmLines[0]))
+    throw new Error('Invalid Ctrip MITM host list');
+  const hosts = line => line.match(hostPattern)[1].split(',').map(host => host.trim());
+  const ctripHosts = hosts(mitmLines[0]);
+  if (!['[URL Rewrite]', '[Map Local]'].some(key => blocks.get(key)?.some(active)))
+    throw new Error('Missing Ctrip ad rules');
+
+  const result = [];
+  let skipGroup = false;
+  const pending = new Set(blocks.keys());
+  for (const line of base.split('\n')) {
+    if (line.startsWith('[')) {
+      section = line;
+      skipGroup = false;
+      result.push(line);
+      if (section !== '[MITM]' && pending.delete(section)) {
+        result.push('# > 携程去开屏（奶思）：替换墨鱼携程规则，随 Ctrip.sgmodule 上游更新',
+          ...blocks.get(section).join('\n').trim().split('\n'), '');
+      }
+      continue;
+    }
+    if (/^#\s*>/.test(line))
+      skipGroup = /^#\s*>\s*(?:xiecheng|ctrip|携程)\s*\*?\s*$/i.test(line);
+    if (skipGroup) continue;
+    if (section === '[MITM]' && hostPattern.test(line)) {
+      if (!pending.delete(section)) throw new Error('Duplicate base MITM hostname');
+      result.push('# 携程去开屏：合并 Ctrip.sgmodule 上游主机名并去重',
+        'hostname = %APPEND% ' + [...new Set([...hosts(line), ...ctripHosts])].join(', '));
+    } else {
+      result.push(line);
+    }
+  }
+  if (pending.size) throw new Error('Missing target sections: ' + [...pending].join(', '));
+  return result.join('\n');
+}
+
 async function download(url) {
   let last;
   for (let attempt=0; attempt<3; attempt++) {
@@ -205,11 +261,13 @@ async function download(url) {
   throw last;
 }
 export async function main() {
-  const [source, parser] = await Promise.all([
+  const [source, parser, ctrip] = await Promise.all([
     download(SOURCE),
-    download('https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/'+PARSER_COMMIT+'/Rewrite-Parser.js')
+    download('https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/'+PARSER_COMMIT+'/Rewrite-Parser.js'),
+    download(CTRIP)
   ]);
-  const module = await build({source,parser,getText:download});
+  const module = mergeCtrip(await build({source,parser,getText:download}), ctrip);
+  console.log(JSON.stringify({ctripSource: CTRIP, ctripSha256: hash(ctrip)}));
   const output = 'Module/StartUpAds.sgmodule';
   await mkdir(dirname(output),{recursive:true});
   await writeFile(output+'.tmp',module);

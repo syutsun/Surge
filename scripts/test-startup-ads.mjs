@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verifyCoverage } from './build-startup-ads.mjs';
+import { verifyCoverage, mergeCtrip } from './build-startup-ads.mjs';
 
 const source = String.raw`^https://example.test/ad\?id=1 url reject-200
 ^https://example.test/script url script-response-body https://example.test/original.js
@@ -32,4 +32,17 @@ test('changed replacement payload must fail', () => {
 test('removed disabled rule or additional active rule must fail', () => {
   assert.throws(()=>verifyCoverage(source,module.replace('#^https://example.test/disabled data-type=text data=" " status-code=200','')),/Disabled rule lost/);
   assert.throws(()=>verifyCoverage(source,module+'\nthree = type=http-response, pattern=^https://extra.test, script-path=https://extra.test/ad.js'),/Unexpected/);
+});
+
+test('Ctrip replaces its Moyu groups and follows upstream changes without touching other apps', () => {
+  const base = '[URL Rewrite]\n[Map Local]\n# > XieCheng\nold\n# > zhixinghuochepiao\nkeep\n[MITM]\nhostname = %APPEND% shared, other\n';
+  const upstream = '[URL Rewrite]\n# 开屏\nnew - reject\n[Map Local]\nmap\n[MITM]\nhostname = %APPEND% shared, added\n';
+  const result = mergeCtrip(base, upstream);
+  assert.ok(result.includes('# 开屏\nnew - reject'));
+  assert.ok(result.includes('# > zhixinghuochepiao\nkeep'));
+  assert.ok(result.includes('hostname = %APPEND% shared, other, added'));
+  assert.ok(!result.includes('old'));
+  assert.ok(!mergeCtrip(base, upstream.replace('new - reject', 'changed - reject')).includes('new - reject'));
+  assert.throws(() => mergeCtrip(base, '<html>'));
+  assert.throws(() => mergeCtrip(base, upstream + '[Unknown]'));
 });
