@@ -193,6 +193,12 @@ export async function build({ source, parser, getText }) {
 }
 export const CTRIP = 'https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ctrip.sgmodule';
 
+const omittedCtripComments = new Set([
+  '# 开屏去广告',
+  '# 更新弹窗 APP降级8.40.0版本搭配去开屏广告规则，目前没有出现MITM失败等其他问题 如开启可自行添加主机名 m.ctrip.com',
+  '# 8.47.0以上版本会有部分图片加载不出来',
+]);
+
 export function mergeCtrip(base, upstream) {
   const blocks = new Map();
   let section;
@@ -204,7 +210,7 @@ export function mergeCtrip(base, upstream) {
       section = line;
       blocks.set(section, []);
     } else if (section) {
-      blocks.get(section).push(raw);
+      if (!omittedCtripComments.has(line)) blocks.get(section).push(raw);
     } else if (active(line)) {
       throw new Error('Invalid Ctrip module header');
     }
@@ -227,7 +233,7 @@ export function mergeCtrip(base, upstream) {
       skipGroup = false;
       result.push(line);
       if (section !== '[MITM]' && pending.delete(section)) {
-        result.push('# > 携程去开屏（奶思）：替换墨鱼携程规则，随 Ctrip.sgmodule 上游更新',
+        result.push('# > xiecheng',
           ...blocks.get(section).join('\n').trim().split('\n'), '');
       }
       continue;
@@ -237,8 +243,7 @@ export function mergeCtrip(base, upstream) {
     if (skipGroup) continue;
     if (section === '[MITM]' && hostPattern.test(line)) {
       if (!pending.delete(section)) throw new Error('Duplicate base MITM hostname');
-      result.push('# 携程去开屏：合并 Ctrip.sgmodule 上游主机名并去重',
-        'hostname = %APPEND% ' + [...new Set([...hosts(line), ...ctripHosts])].join(', '));
+      result.push('hostname = %APPEND% ' + [...new Set([...hosts(line), ...ctripHosts])].join(', '));
     } else {
       result.push(line);
     }
