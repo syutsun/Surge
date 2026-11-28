@@ -232,10 +232,6 @@ export function mergeCtrip(base, upstream) {
       section = line;
       skipGroup = false;
       result.push(line);
-      if (section !== '[MITM]' && pending.delete(section)) {
-        result.push('# > xiecheng',
-          ...blocks.get(section).join('\n').trim().split('\n'), '');
-      }
       continue;
     }
     if (/^#\s*>/.test(line))
@@ -243,10 +239,28 @@ export function mergeCtrip(base, upstream) {
     if (skipGroup) continue;
     if (section === '[MITM]' && hostPattern.test(line)) {
       if (!pending.delete(section)) throw new Error('Duplicate base MITM hostname');
-      result.push('hostname = %APPEND% ' + [...new Set([...hosts(line), ...ctripHosts])].join(', '));
+      const merged = [...new Set([...hosts(line), ...ctripHosts])];
+      if (merged.includes('m.ctrip.com') && merged.includes('ma-adx.ctrip.com')) {
+        merged.splice(merged.indexOf('m.ctrip.com'), 1);
+        merged.splice(merged.indexOf('ma-adx.ctrip.com'), 0, 'm.ctrip.com');
+      }
+      result.push('hostname = %APPEND% ' + merged.join(', '));
     } else {
       result.push(line);
     }
+  }
+  for (const [target, anchor] of [['[URL Rewrite]', 'xinqiutiyu'], ['[Map Local]', 'xiaotundangjia']]) {
+    if (!pending.delete(target)) continue;
+    let inTarget = false;
+    const start = result.findIndex(line => {
+      if (line.startsWith('[')) inTarget = line === target;
+      return inTarget && line.trim().toLowerCase() === '# > ' + anchor;
+    });
+    if (start < 0) throw new Error('Missing Ctrip placement anchor: ' + target + ' ' + anchor);
+    let end = start + 1;
+    while (end < result.length && !/^(?:#\s*>|\[)/.test(result[end])) end++;
+    const lines = blocks.get(target).join('\n').trim().split('\n');
+    result.splice(end, 0, '# > xiecheng', ...lines, '');
   }
   if (pending.size) throw new Error('Missing target sections: ' + [...pending].join(', '));
   return result.join('\n');

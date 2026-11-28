@@ -35,13 +35,13 @@ test('removed disabled rule or additional active rule must fail', () => {
 });
 
 test('Ctrip replaces its Moyu groups and follows upstream changes without touching other apps', () => {
-  const base = '[URL Rewrite]\n[Map Local]\n# > XieCheng\nold\n# > zhixinghuochepiao\nkeep\n[MITM]\nhostname = %APPEND% shared, other\n';
-  const upstream = '[URL Rewrite]\n# 开屏去广告\nnew - reject\n[Map Local]\nmap\n[MITM]\nhostname = %APPEND% shared, added\n';
+  const base = '[URL Rewrite]\n# > xinqiutiyu\nsports\n[Map Local]\n# > xiaotundangjia\nkids\n# > XieCheng\nold\n# > zhixinghuochepiao\nkeep\n[MITM]\nhostname = %APPEND% ma-adx.ctrip.com, shared, other\n';
+  const upstream = '[URL Rewrite]\n# 开屏去广告\nnew - reject\n[Map Local]\nmap\n[MITM]\nhostname = %APPEND% shared, added, m.ctrip.com\n';
   const result = mergeCtrip(base, upstream);
-  assert.ok(result.includes('[URL Rewrite]\n# > xiecheng\nnew - reject'));
-  assert.ok(result.includes('[Map Local]\n# > xiecheng\nmap'));
+  assert.ok(result.includes('# > xinqiutiyu\nsports\n# > xiecheng\nnew - reject'));
+  assert.ok(result.includes('# > xiaotundangjia\nkids\n# > xiecheng\nmap'));
   assert.ok(result.includes('# > zhixinghuochepiao\nkeep'));
-  assert.ok(result.includes('hostname = %APPEND% shared, other, added'));
+  assert.ok(result.includes('hostname = %APPEND% m.ctrip.com, ma-adx.ctrip.com, shared, other, added'));
   assert.ok(!result.includes('old'));
   assert.ok(!mergeCtrip(base, upstream.replace('new - reject', 'changed - reject')).includes('new - reject'));
   assert.throws(() => mergeCtrip(base, '<html>'));
