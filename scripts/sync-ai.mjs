@@ -183,7 +183,7 @@ Arc|search.arc.net
   for (const host of hosts.split(' ')) prefixLabels.set(host,name);
 }
 
-export function supplement(ai, google, proxy) {
+export function supplement(ai, google, proxy, paypal) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
@@ -198,6 +198,10 @@ export function supplement(ai, google, proxy) {
     additions.get(label).push(rule);
     known.add(rule.toLowerCase());
   }
+  const paypalGroups = new Map();
+  for (const line of paypal.split(/\r?\n/)) add('PayPal',line,paypalGroups);
+  const paypalRules = paypalGroups.get('PayPal');
+  if (paypalRules) parsed.parts.push({name:'PayPal',text:['# > PayPal',...paypalRules].join('\n')});
   for (const line of google.split(/\r?\n/)) add('Alphabet',line);
   let group, inTail = false, inTelegram = false;
   for (const line of proxy.split(/\r?\n/)) {
@@ -302,7 +306,7 @@ export function supplement(ai, google, proxy) {
     apple.text = prefix + '\n\n' + apple.text;
   }
   const preferred = ['Apple Intelligence','Anthropic','OpenAI','OpenRouter','Alphabet','Meta',
-    'Microsoft','xAI','Cloudflare','Cursor','Zed','Groq','JetBrains AI','Perplexity','Doubao'];
+    'Microsoft','xAI','Cloudflare','PayPal','Cursor','Zed','Groq','JetBrains AI','Perplexity','Doubao'];
   const rank = new Map(preferred.map((name,index) => [name,index]));
   parsed.parts.sort((a,b) => (rank.get(a.name) ?? preferred.length) - (rank.get(b.name) ?? preferred.length));
   const base = parsed.prefix + parsed.parts.map(part => part.text.trimEnd()).join('\n\n') + '\n';
@@ -328,13 +332,17 @@ async function download(url) {
 export async function main() {
   const manifest = JSON.parse(await readFile('config/Upstream-mirrors.json','utf8'));
   const proxySpec = manifest.find(spec => spec.path === 'Ruleset/Proxy.list');
-  const [upstream,personal,google,proxy] = await Promise.all([
-    download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url)
+  const paypalSpec = manifest.find(spec => spec.path === 'Ruleset/PayPal.list');
+  const [upstream,personal,google,proxy,paypal] = await Promise.all([
+    download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url),download(paypalSpec.url)
   ]);
   if (proxy.split(/\r?\n/,1)[0] !== proxySpec.header ||
       proxy.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < proxySpec.minimum)
     throw new Error('Invalid upstream Proxy rules');
-  const result=supplement(mergeRules(upstream,personal),google,proxy);
+  if (paypal.split(/\r?\n/,1)[0] !== paypalSpec.header ||
+      !paypal.split(/\r?\n/).some(line => /^(?:USER-AGENT|DOMAIN(?:-SUFFIX)?),/.test(line)))
+    throw new Error('Invalid upstream PayPal rules');
+  const result=supplement(mergeRules(upstream,personal),google,proxy,paypal);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);
