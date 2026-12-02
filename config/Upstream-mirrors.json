@@ -46,9 +46,9 @@
   },
   {
     "path": "Ruleset/X.list",
-    "url": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/X.list",
+    "source_section_file": "Ruleset/Intelligence.list",
     "validator": "selected",
-    "header": "# > Twitter",
+    "header": "# xAI",
     "minimum": 1
   },
   {

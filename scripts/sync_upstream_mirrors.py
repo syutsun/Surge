@@ -64,10 +64,27 @@ def proxy_remainder(upstream, intelligence):
     return ("\n".join(result) + "\n").encode(), len(seen)
 
 
+def read_section(source, heading):
+    lines = source.read_text(encoding="utf-8").splitlines()
+    if lines.count(heading) != 1:
+        raise ValueError(f"Expected one {heading} section in {source}")
+    start = lines.index(heading)
+    end = start + 1
+    while end < len(lines):
+        line = lines[end]
+        if line.startswith("# ") and not line.startswith("# > ") and "," not in line:
+            break
+        end += 1
+    return ("\n".join(lines[start:end]).rstrip() + "\n").encode()
+
+
 def sync(item):
     path, spec = item
     try:
-        data = download(spec["url"])
+        if "source_section_file" in spec:
+            data = read_section(Path(spec["source_section_file"]), spec["header"])
+        else:
+            data = download(spec["url"])
         count = validate(data, path, spec)
         if path == Path("Ruleset/Proxy.list"):
             data, count = proxy_remainder(data, Path("Ruleset/Intelligence.list").read_text(encoding="utf-8"))
