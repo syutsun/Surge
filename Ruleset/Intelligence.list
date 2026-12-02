@@ -926,6 +926,13 @@ DOMAIN-SUFFIX,workers.dev
 # > AI Gateway
 DOMAIN,gateway.ai.cloudflare.com
 
+# > PayPal
+USER-AGENT,PayPal*
+DOMAIN-SUFFIX,paypal.com
+DOMAIN-SUFFIX,paypal.me
+DOMAIN-SUFFIX,paypal-mktg.com
+DOMAIN-SUFFIX,paypalobjects.com
+
 # Cursor
 DOMAIN-SUFFIX,cursor-cdn.com
 DOMAIN-SUFFIX,cursor.com
