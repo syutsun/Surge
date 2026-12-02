@@ -142,9 +142,18 @@ export function supplement(ai, google, proxy) {
     part.text = lines.join('\n') + (part === parsed.parts.at(-1) ? '\n' : '\n\n');
   }
   const meta = parsed.parts.find(part => part.name === 'Meta');
-  if (meta && !/^# > Muse$/m.test(meta.text) && /^DOMAIN-SUFFIX,muse\.ai$/m.test(meta.text)) {
-    meta.text = meta.text.replace(/^DOMAIN-SUFFIX,muse\.ai\n?/m, '').trimEnd()
-      + '\n# > Muse\nDOMAIN-SUFFIX,muse.ai\n' + (meta === parsed.parts.at(-1) ? '' : '\n');
+  if (meta) {
+    const lines = meta.text.trimEnd().split('\n').slice(1)
+      .filter(line => line !== 'DOMAIN-SUFFIX,muse.ai');
+    const muse = ['accountkit.com','f8.com','meta.com','readyatdawn.com','rocksdb.org']
+      .map(host => 'DOMAIN-SUFFIX,' + host).filter(rule => lines.includes(rule));
+    const rest = lines.filter(line => !muse.includes(line));
+    // Drop subsection titles emptied by regrouping.
+    const body = rest.filter((line,i) => !line.startsWith('# > ') ||
+      (rest[i+1] && !rest[i+1].startsWith('# > ')));
+    if (muse.length && body.length && !body[0].startsWith('#')) body.unshift('# > Meta');
+    meta.text = ['# Meta', ...(muse.length ? ['# > Muse', ...muse] : []), ...body].join('\n')
+      + (meta === parsed.parts.at(-1) ? '\n' : '\n\n');
   }
   const base = parsed.prefix + parsed.parts.map(part => part.text).join('');
   if (!extraGroups.size) return base;

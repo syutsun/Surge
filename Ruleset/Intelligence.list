@@ -130,16 +130,17 @@ DOMAIN-SUFFIX,groq.com
 DOMAIN-SUFFIX,grazie.ai
 
 # Meta
-DOMAIN-SUFFIX,meta.ai
-DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
-DOMAIN,graph.facebook.com
-DOMAIN,imagine.meta.com
-# > Meta
+# > Muse
 DOMAIN-SUFFIX,accountkit.com
 DOMAIN-SUFFIX,f8.com
 DOMAIN-SUFFIX,meta.com
 DOMAIN-SUFFIX,readyatdawn.com
 DOMAIN-SUFFIX,rocksdb.org
+# > Meta
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
+DOMAIN,graph.facebook.com
+DOMAIN,imagine.meta.com
 # > Instagram
 DOMAIN-SUFFIX,cdninstagram.com
 DOMAIN-SUFFIX,instagram.com
@@ -165,8 +166,6 @@ DOMAIN-SUFFIX,threads.net
 # > WhatsApp
 DOMAIN-SUFFIX,whatsapp.com
 DOMAIN-SUFFIX,whatsapp.net
-# > Muse
-DOMAIN-SUFFIX,muse.ai
 
 # Microsoft
 # > Copilot
