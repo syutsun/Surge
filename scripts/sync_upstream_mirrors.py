@@ -34,11 +34,48 @@ def validate(data, path, spec):
     raise ValueError("Unknown validator: " + kind)
 
 
+def active_rules(data):
+    for raw in data.decode("utf-8").splitlines():
+        rule = raw.split(" //", 1)[0].strip()
+        if rule and not rule.startswith("#"):
+            yield rule
+
+
+def append_ai_rules(proxy, ai):
+    rules = [rule.lower().split(",") for rule in active_rules(proxy)]
+    additions = []
+    for rule in active_rules(ai):
+        fields = rule.lower().split(",")
+        kind, value, *options = fields
+        if kind not in ("domain", "domain-suffix", "domain-keyword", "domain-wildcard"):
+            raise ValueError("Unexpected AI rule: " + rule)
+        for other_kind, other_value, *other_options in rules:
+            if options and options != other_options:
+                continue
+            if (kind, value) == (other_kind, other_value):
+                break
+            if (other_kind == "domain-suffix" and kind in ("domain", "domain-suffix")
+                    and (value == other_value or value.endswith("." + other_value))):
+                break
+            if other_kind == "domain-keyword" and other_value in value:
+                break
+        else:
+            additions.append(rule)
+            rules.append(fields)
+    if not additions:
+        return proxy
+    separator = b"\n" if proxy.endswith(b"\n") else b"\n\n"
+    return proxy + separator + ("# AI.list\n" + "\n".join(additions) + "\n").encode()
+
+
 def sync(item):
     path, spec = item
     try:
         data = download(spec["url"])
         count = validate(data, path, spec)
+        if path == Path("Ruleset/Proxy.list"):
+            data = append_ai_rules(data, Path("Ruleset/AI.list").read_bytes())
+            count = validate(data, path, spec)
         if path.read_bytes() == data:
             print(f"{path}: unchanged")
             return True
