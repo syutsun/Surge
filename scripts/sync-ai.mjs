@@ -285,14 +285,27 @@ export function supplement(ai, google, proxy) {
       }
     }
   }
+  // Keep the user's Apple and Amazon blocks together before Anthropic.
+  const apple = parsed.parts.find(part => part.name === 'Apple Intelligence');
+  if (!apple) throw new Error('Missing Apple Intelligence insertion point');
+  let appleText = '# Apple\n' + apple.text.trimEnd();
+  for (const label of ['Apple','News','Amazon']) {
+    const rules = extraGroups.get(label);
+    if (!rules) continue;
+    appleText += (label === 'Amazon' ? '\n\n' : '\n') + ['# > ' + label,...rules].join('\n');
+    extraGroups.delete(label);
+  }
+  apple.text = appleText + '\n\n';
   if (prefixGroups.size) {
-    const apple = parsed.parts.find(part => part.name === 'Apple Intelligence');
-    if (!apple) throw new Error('Missing Apple Intelligence insertion point');
     const ordered = [...prefixGroups].sort(([a],[b]) => a.localeCompare(b,'en'));
     const prefix = ordered.map(([label,rules]) => ['# > ' + label,...rules].join('\n')).join('\n\n');
     apple.text = prefix + '\n\n' + apple.text;
   }
-  const base = parsed.prefix + parsed.parts.map(part => part.text).join('');
+  const preferred = ['Apple Intelligence','Anthropic','OpenAI','OpenRouter','Alphabet','Meta',
+    'Microsoft','xAI','Cloudflare','Cursor','Zed','Groq','JetBrains AI','Perplexity','Doubao'];
+  const rank = new Map(preferred.map((name,index) => [name,index]));
+  parsed.parts.sort((a,b) => (rank.get(a.name) ?? preferred.length) - (rank.get(b.name) ?? preferred.length));
+  const base = parsed.prefix + parsed.parts.map(part => part.text.trimEnd()).join('\n\n') + '\n';
   if (!extraGroups.size) return base;
   const sorted = [...extraGroups].sort(([a],[b]) => a.localeCompare(b,'en'));
   return base.trimEnd() + '\n\n' + sorted.map(([label,rules]) =>
