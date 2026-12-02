@@ -220,9 +220,6 @@ DOMAIN-SUFFIX,gfw.report
 # > githack.com
 DOMAIN-SUFFIX,githack.com
 
-# > GitHub
-DOMAIN-SUFFIX,git.io
-
 # > GitLab
 DOMAIN-SUFFIX,gitlab.com
 
@@ -488,9 +485,6 @@ DOMAIN-SUFFIX,shutterstock.com
 # > Signal
 DOMAIN-SUFFIX,signal.org
 
-# > singlelogin.me
-DOMAIN-SUFFIX,singlelogin.me
-
 # > sketchappsources.com
 DOMAIN-SUFFIX,sketchappsources.com
 
@@ -687,9 +681,6 @@ DOMAIN-SUFFIX,you-get.org
 # > you.com
 DOMAIN-SUFFIX,you.com
 
-# > zaobao.com
-DOMAIN-SUFFIX,zaobao.com
-
 # > zello.com
 DOMAIN-SUFFIX,zello.com
 
@@ -750,6 +741,8 @@ DOMAIN-KEYWORD,openaicom
 DOMAIN-SUFFIX,openrouter.ai
 
 # Cloudflare
+DOMAIN-SUFFIX,pages.dev
+DOMAIN-SUFFIX,workers.dev
 # > AI Gateway
 DOMAIN,gateway.ai.cloudflare.com
 
@@ -890,6 +883,7 @@ DOMAIN-SUFFIX,github.io
 DOMAIN-SUFFIX,githubassets.com
 DOMAIN-SUFFIX,githubusercontent.com
 DOMAIN,github.global.ssl.fastly.net
+DOMAIN-SUFFIX,git.io
 # > OneDrive
 DOMAIN-SUFFIX,onedrive.live.com
 # > Xbox
@@ -984,10 +978,6 @@ DOMAIN-SUFFIX,bybit.com
 DOMAIN-SUFFIX,bybitglobal.com
 DOMAIN-SUFFIX,ffbbbdc6d3c353211fe2ba39c9f744cd.com
 
-# > Cloudflare
-DOMAIN-SUFFIX,pages.dev
-DOMAIN-SUFFIX,workers.dev
-
 # > Clubhouse
 DOMAIN-SUFFIX,clubhouseapi.com
 DOMAIN-SUFFIX,joinclubhouse.com
@@ -1036,6 +1026,10 @@ DOMAIN-SUFFIX,ftchinese.com
 DOMAIN-SUFFIX,ftimg.net
 DOMAIN,d1e00ek4ebabms.cloudfront.net
 DOMAIN,d19eijqb5qll1w.cloudfront.net
+
+# > Lianhe Zaobao
+DOMAIN-SUFFIX,zaobao.com.sg
+DOMAIN-SUFFIX,zaobao.com
 
 # > Line
 DOMAIN-SUFFIX,line.me
@@ -1089,7 +1083,6 @@ DOMAIN-SUFFIX,terabox.com
 DOMAIN-SUFFIX,wowhead.com
 DOMAIN-SUFFIX,wunderground.com
 DOMAIN-SUFFIX,xiaomi.eu
-DOMAIN-SUFFIX,zaobao.com.sg
 DOMAIN-SUFFIX,zoominfo.com
 DOMAIN-SUFFIX,zoom.us
 DOMAIN,addons.mozilla.org
@@ -1156,3 +1149,4 @@ DOMAIN-SUFFIX,go-to-library.sk
 DOMAIN-SUFFIX,library-access.sk
 DOMAIN-SUFFIX,singlelogin.rs
 DOMAIN-SUFFIX,z-library.sk
+DOMAIN-SUFFIX,singlelogin.me

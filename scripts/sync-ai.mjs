@@ -89,6 +89,8 @@ function product(provider, rule) {
 // The unlabeled Proxy prefix uses service names where known and the exact host otherwise.
 const prefixLabels = new Map();
 for (const row of `
+Z-Library|singlelogin.me
+Lianhe Zaobao|zaobao.com zaobao.com.sg
 500px|500px.com
 9GAG|9gag.com 9cache.com
 ABC|abc.com
@@ -215,7 +217,8 @@ export function supplement(ai, google, proxy) {
     } else if (!inTelegram && groups.has(group)) {
       add(group,line);
     } else if (inTail && group && !inTelegram && group !== 'Telegram') {
-      add(group,line,extraGroups);
+      const host = line.split(/\s+\/\//)[0].trim().split(',')[1];
+      add(prefixLabels.get(host) || group,line,extraGroups);
     }
   }
   if (!inTail) throw new Error('Missing Proxy group: Akamai');
@@ -257,6 +260,30 @@ export function supplement(ai, google, proxy) {
     if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) continue;
     const host = rule.split(',')[1];
     add(prefixLabels.get(host) || host, rule, prefixGroups);
+  }
+  // Prefer a service's existing location over a newly imported group.
+  for (const [label, rules] of prefixGroups) {
+    const existing = [...extraGroups.keys()].find(name => name.toLowerCase() === label.toLowerCase());
+    if (existing) {
+      extraGroups.get(existing).push(...rules);
+      prefixGroups.delete(label);
+    }
+  }
+  for (const incoming of [extraGroups, prefixGroups]) {
+    for (const [label, rules] of incoming) {
+      for (const part of parsed.parts) {
+        const lines = part.text.trimEnd().split('\n');
+        let start = lines.findIndex(line => line.toLowerCase() === '# > ' + label.toLowerCase());
+        if (start < 0 && part.name.toLowerCase() === label.toLowerCase()) start = 0;
+        if (start < 0) continue;
+        let end = start + 1;
+        while (end < lines.length && !lines[end].startsWith('# > ')) end++;
+        lines.splice(end,0,...rules);
+        part.text = lines.join('\n') + (part === parsed.parts.at(-1) ? '\n' : '\n\n');
+        incoming.delete(label);
+        break;
+      }
+    }
   }
   if (prefixGroups.size) {
     const apple = parsed.parts.find(part => part.name === 'Apple Intelligence');
