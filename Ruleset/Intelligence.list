@@ -58,7 +58,7 @@ DOMAIN-SUFFIX,cursorapi.com
 # Zed
 DOMAIN-SUFFIX,zed.dev
 
-# Google
+# Alphabet
 # > AI Studio
 DOMAIN-SUFFIX,generativeai.google
 DOMAIN-SUFFIX,makersuite.google.com
@@ -110,6 +110,18 @@ DOMAIN-SUFFIX,yt.be
 DOMAIN-SUFFIX,ytimg.com
 # > Gmail
 DOMAIN-KEYWORD,gmail
+# > Apigee
+DOMAIN-SUFFIX,apigee.com
+# > App Engine
+DOMAIN-SUFFIX,appspot.com
+# > Blogger
+DOMAIN-SUFFIX,blogger.com
+DOMAIN-KEYWORD,.blogspot.
+# > Tenor
+DOMAIN-SUFFIX,tenor.com
+# > Go
+DOMAIN-SUFFIX,go.dev
+DOMAIN-SUFFIX,golang.org
 
 # Groq
 DOMAIN-SUFFIX,groq.com

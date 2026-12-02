@@ -56,9 +56,15 @@ export function mergeRules(upstream,personal) {
 // More specific product labels for the otherwise flat source groups.
 function product(provider, rule) {
   const host = rule.split(',')[1].toLowerCase();
-  if (provider === 'Google') {
+  if (provider === 'Alphabet') {
+    if (host === 'apigee.com') return 'Apigee';
+    if (host === 'appspot.com') return 'App Engine';
+    if (['blogger.com','.blogspot.'].includes(host)) return 'Blogger';
+    if (host === 'tenor.com') return 'Tenor';
+    if (['go.dev','golang.org'].includes(host)) return 'Go';
     if (['youtu.be','youtube-nocookie.com','youtube.com','yt.be','ytimg.com'].includes(host)) return 'YouTube';
     if (host === 'gmail') return 'Gmail';
+    return 'Google';
   }
   if (provider === 'Meta') {
     if (host.includes('instagram')) return 'Instagram';
@@ -81,9 +87,9 @@ function product(provider, rule) {
 }
 
 export function supplement(ai, google, proxy) {
-  const parsed = sections(ai);
+  const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
-  const groups = new Map(['Google','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
+  const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
   function add(provider, raw) {
     const rule = raw.split(/\s+\/\//)[0].trim();
     if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) return;
@@ -94,12 +100,12 @@ export function supplement(ai, google, proxy) {
     additions.get(label).push(rule);
     known.add(rule.toLowerCase());
   }
-  for (const line of google.split(/\r?\n/)) add('Google',line);
+  for (const line of google.split(/\r?\n/)) add('Alphabet',line);
   let group;
   for (const line of proxy.split(/\r?\n/)) {
     if (/^#\s*>/.test(line)) group = line.replace(/^#\s*>\s*/,'').trim();
     else if (/^#\s*(?:---|\()/.test(line)) group = undefined;
-    else if (group !== 'Google' && groups.has(group)) add(group,line);
+    else if (groups.has(group)) add(group,line);
   }
   for (const [name, additions] of groups) {
     if (!additions.size) continue;
