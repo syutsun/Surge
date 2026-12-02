@@ -43,8 +43,16 @@ def active_rules(data):
 
 def append_ai_rules(proxy, ai):
     rules = [rule.lower().split(",") for rule in active_rules(proxy)]
-    additions = []
-    for rule in active_rules(ai):
+    additions = {}
+    provider = None
+    for raw in ai.decode("utf-8").splitlines():
+        rule = raw.split(" //", 1)[0].strip()
+        if rule.startswith("# ") and not rule.startswith("# >") and "," not in rule:
+            provider = rule[2:].strip()
+        if not rule or rule.startswith("#"):
+            continue
+        if not provider:
+            raise ValueError("AI rule without a provider: " + rule)
         fields = rule.lower().split(",")
         kind, value, *options = fields
         if kind not in ("domain", "domain-suffix", "domain-keyword", "domain-wildcard"):
@@ -60,12 +68,31 @@ def append_ai_rules(proxy, ai):
             if other_kind == "domain-keyword" and other_value in value:
                 break
         else:
-            additions.append(rule)
+            additions.setdefault(provider, []).append(rule)
             rules.append(fields)
     if not additions:
         return proxy
-    separator = b"\n" if proxy.endswith(b"\n") else b"\n\n"
-    return proxy + separator + ("# AI.list\n" + "\n".join(additions) + "\n").encode()
+    lines = proxy.decode("utf-8").splitlines()
+    aliases = {"Google": "Alphabet", "Apple Intelligence": "Apple"}
+    for name, extra in additions.items():
+        headings = [line.strip().casefold() for line in lines]
+        targets = [name, aliases.get(name, name)]
+        for target in targets:
+            heading = "# > " + target.casefold()
+            if heading in headings:
+                end = headings.index(heading) + 1
+                while end < len(lines):
+                    line = lines[end].strip()
+                    if line.startswith("#") and "," not in line:
+                        break
+                    end += 1
+                while end > 0 and not lines[end - 1].strip():
+                    end -= 1
+                lines[end:end] = extra
+                break
+        else:
+            lines.extend(["", "# > " + name, *extra])
+    return ("\n".join(lines) + "\n").encode()
 
 
 def sync(item):

@@ -269,8 +269,14 @@ DOMAIN-SUFFIX,tenor.com
 DOMAIN-SUFFIX,xn--ngstr-lra8j.com
 DOMAIN-KEYWORD,google
 DOMAIN-KEYWORD,.blogspot.
+DOMAIN,antigravity-unleash.goog
+DOMAIN-SUFFIX,deepmind.com
 # > Apple
 DOMAIN,testflight.apple.com
+DOMAIN-SUFFIX,gateway.icloud.com
+DOMAIN,guzzoni.apple.com
+DOMAIN,gspe1-ssl.ls.apple.com
+DOMAIN-SUFFIX,apps.mzstatic.com
 # > Automattic
 DOMAIN-SUFFIX,gravatar.com
 DOMAIN-SUFFIX,tumblr.com
@@ -284,6 +290,7 @@ DOMAIN-SUFFIX,bloombergview.com
 # > Cloudflare
 DOMAIN-SUFFIX,pages.dev
 DOMAIN-SUFFIX,workers.dev
+DOMAIN,gateway.ai.cloudflare.com
 # > Clubhouse
 DOMAIN-SUFFIX,clubhouseapi.com
 DOMAIN-SUFFIX,joinclubhouse.com
@@ -378,6 +385,8 @@ DOMAIN-SUFFIX,threads.net
 DOMAIN-SUFFIX,whatsapp.com
 DOMAIN-SUFFIX,whatsapp.net
 DOMAIN-KEYWORD,.facebook.
+DOMAIN-SUFFIX,muse.ai
+DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
 # > Microsoft
 DOMAIN-SUFFIX,aka.ms
 DOMAIN-SUFFIX,github.blog
@@ -392,9 +401,22 @@ DOMAIN,assets2.xboxlive.com
 DOMAIN,az416426.vo.msecnd.net
 DOMAIN,az668014.vo.msecnd.net
 DOMAIN,github.global.ssl.fastly.net
+DOMAIN-SUFFIX,githubcopilot.com
 # > OpenAI
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chat.com
+DOMAIN-SUFFIX,livekit.cloud
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,sora.com
+DOMAIN,api.oaistatsig.com
+DOMAIN,cdn.auth0.com
+DOMAIN,api-iam.intercom.io
+DOMAIN,o33249.ingest.us.sentry.io
+DOMAIN,openaiapi-site.azureedge.net
+DOMAIN-KEYWORD,openaiapi
+DOMAIN-KEYWORD,openaicom
 # > Pinterest
 DOMAIN-SUFFIX,pinimg.com
 DOMAIN-KEYWORD,.pinterest.
@@ -564,11 +586,7 @@ DOMAIN-SUFFIX,licdn.com
 DOMAIN-SUFFIX,msn.com
 DOMAIN,copilot.microsoft.com
 
-# AI.list
-DOMAIN-SUFFIX,gateway.icloud.com
-DOMAIN,guzzoni.apple.com
-DOMAIN,gspe1-ssl.ls.apple.com
-DOMAIN-SUFFIX,apps.mzstatic.com
+# > Anthropic
 DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.com
@@ -580,34 +598,30 @@ DOMAIN,anthropic.auth0.com
 DOMAIN,anthropic.com.cdn.cloudflare.net
 DOMAIN,anthropic-com.ghost.io
 DOMAIN,servd-anthropic-website.b-cdn.net
-DOMAIN-SUFFIX,chat.com
-DOMAIN-SUFFIX,livekit.cloud
-DOMAIN-SUFFIX,oaistatic.com
-DOMAIN-SUFFIX,oaiusercontent.com
-DOMAIN-SUFFIX,sora.com
-DOMAIN,api.oaistatsig.com
-DOMAIN,cdn.auth0.com
-DOMAIN,api-iam.intercom.io
-DOMAIN,o33249.ingest.us.sentry.io
-DOMAIN,openaiapi-site.azureedge.net
-DOMAIN-KEYWORD,openaiapi
-DOMAIN-KEYWORD,openaicom
+
+# > OpenRouter
 DOMAIN-SUFFIX,openrouter.ai
-DOMAIN,gateway.ai.cloudflare.com
+
+# > Cursor
 DOMAIN-SUFFIX,cursor-cdn.com
 DOMAIN-SUFFIX,cursor.com
 DOMAIN-SUFFIX,cursor.sh
 DOMAIN-SUFFIX,cursorapi.com
+
+# > Zed
 DOMAIN-SUFFIX,zed.dev
-DOMAIN,antigravity-unleash.goog
-DOMAIN-SUFFIX,deepmind.com
+
+# > Groq
 DOMAIN-SUFFIX,groq.com
+
+# > JetBrains AI
 DOMAIN-SUFFIX,grazie.ai
-DOMAIN-SUFFIX,muse.ai
-DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
-DOMAIN-SUFFIX,githubcopilot.com
+
+# > Perplexity
 DOMAIN-SUFFIX,pplx.ai
 DOMAIN,pplx-res.cloudinary.com
+
+# > Doubao
 DOMAIN-SUFFIX,cici.com,extended-matching
 DOMAIN-SUFFIX,ciciai.com,extended-matching
 DOMAIN-SUFFIX,dola.com,extended-matching
