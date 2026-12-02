@@ -86,6 +86,101 @@ function product(provider, rule) {
   return provider;
 }
 
+// The unlabeled Proxy prefix uses service names where known and the exact host otherwise.
+const prefixLabels = new Map();
+for (const row of `
+500px|500px.com
+9GAG|9gag.com 9cache.com
+ABC|abc.com
+Anchor|anchor.fm
+Anna's Archive|annas-archive.org
+Alliance for Open Media|aomedia.org
+APKMirror|apkmirror.com
+APKPure|apkpure.com
+Internet Archive|archive.org
+Archive of Our Own|archiveofourown.org
+ArtStation|artstation.com
+AVG|avg.com
+Axios|axios.com
+Bandcamp|bandcamp.com
+BandwagonHost|bandwagonhost.com
+BBC|bbc.com
+Behance|behance.net
+Bitly|bit.ly
+BitTorrent|bittorrent.com
+Box|box.com
+Brave|brave.com
+Bluesky|bsky.app bsky.network bsky.social
+CacheFly|cachefly.com cachefly.net
+ChatPDF|chatpdf.com
+Civitai|civitai.com
+CloudCone|cloudcone.com
+Course Hero|coursehero.com
+C-SPAN|c-span.org
+Dailymotion|dailymotion.com
+Dashlane|dashlane.com
+DeviantArt|deviantart.com deviantart.net
+Dify|dify.ai
+Docker|docker.com docker.io
+Dow Jones|dowjones.com
+DuckDuckGo|duckduckgo.com
+edX|edx-cdn.org
+F-Droid|f-droid.org
+Feedly|feedly.com
+Flickr|flickr.com
+Flipboard|flipboard.com
+Forbes|forbes.com
+Foreign Affairs|foreignaffairs.com
+Foreign Policy|foreignpolicy.com
+Generated Photos|generated.photos
+GitHub|git.io
+GitLab|gitlab.com
+GoDaddy|godaddy.com x.co
+GraphQL|graphql.org
+Heroku|heroku.com herokuapp.com
+Hugging Face|huggingface.co
+Imgur|imgur.com
+Inoreader|inoreader.com
+Mastodon|joinmastodon.org
+Listen Notes|listennotes.com
+MEGA|mega.co.nz mega.io mega.nz
+MetaMask|metamask.io
+Myspace|myspace.com myspacecdn.com
+NBC News|nbcnews.com
+New Statesman|newstatesman.com
+The New Yorker|newyorker.com
+OpenVPN|openvpn.net
+Pocket Casts|pocketcasts.com
+Poe|poe.com
+Proton|proton.me
+qBittorrent|qbittorrent.org
+Quora|quora.com quoracdn.net
+Resilio|getsync.com resilio.com
+RSSHub|rsshub.app
+RustDesk|rustdesk.com
+Signal|signal.org
+South China Morning Post|scmp.com
+Speaker Deck|speakerdeck.com
+The Guardian|theguardian.com
+The Movie Database|themoviedb.org
+TheTVDB|thetvdb.com
+Tor Project|torproject.org
+TradingView|tradingview.com
+Trust Wallet|trustwallet.com
+V2EX|v2ex.com
+Vercel|vercel.app
+WireGuard|wireguard.com
+The Wall Street Journal|wsj.com wsj.net
+jsDelivr|cdn.jsdelivr.net
+Statically|cdn.statically.io
+Sukka|lab.skk.moe
+Let's Encrypt|ocsp.int-x3.letsencrypt.org
+Arc|search.arc.net
+`.trim().split('\n')) {
+  const [name, hosts] = row.split('|');
+  for (const host of hosts.split(' ')) prefixLabels.set(host,name);
+}
+
 export function supplement(ai, google, proxy) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
@@ -154,6 +249,21 @@ export function supplement(ai, google, proxy) {
     if (muse.length && body.length && !body[0].startsWith('#')) body.unshift('# > Meta');
     meta.text = ['# Meta', ...(muse.length ? ['# > Muse', ...muse] : []), ...body].join('\n')
       + (meta === parsed.parts.at(-1) ? '\n' : '\n\n');
+  }
+  const prefixGroups = new Map();
+  for (const raw of proxy.split(/\r?\n/)) {
+    if (raw.trim() === '# > Akamai') break;
+    const rule = raw.split(/\s+\/\//)[0].trim();
+    if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) continue;
+    const host = rule.split(',')[1];
+    add(prefixLabels.get(host) || host, rule, prefixGroups);
+  }
+  if (prefixGroups.size) {
+    const apple = parsed.parts.find(part => part.name === 'Apple Intelligence');
+    if (!apple) throw new Error('Missing Apple Intelligence insertion point');
+    const ordered = [...prefixGroups].sort(([a],[b]) => a.localeCompare(b,'en'));
+    const prefix = ordered.map(([label,rules]) => ['# > ' + label,...rules].join('\n')).join('\n\n');
+    apple.text = prefix + '\n\n' + apple.text;
   }
   const base = parsed.prefix + parsed.parts.map(part => part.text).join('');
   if (!extraGroups.size) return base;

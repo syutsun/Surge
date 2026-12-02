@@ -1,3 +1,707 @@
+# > 500px
+DOMAIN-SUFFIX,500px.com
+
+# > 9GAG
+DOMAIN-SUFFIX,9cache.com
+DOMAIN-SUFFIX,9gag.com
+
+# > ABC
+DOMAIN-SUFFIX,abc.com
+
+# > about.me
+DOMAIN-SUFFIX,about.me
+
+# > Alliance for Open Media
+DOMAIN-SUFFIX,aomedia.org
+
+# > Anchor
+DOMAIN-SUFFIX,anchor.fm
+
+# > Anna's Archive
+DOMAIN-SUFFIX,annas-archive.org
+
+# > APKMirror
+DOMAIN-SUFFIX,apkmirror.com
+
+# > APKPure
+DOMAIN-SUFFIX,apkpure.com
+
+# > Arc
+DOMAIN,search.arc.net
+
+# > Archive of Our Own
+DOMAIN-SUFFIX,archiveofourown.org
+
+# > archive.md
+DOMAIN-SUFFIX,archive.md
+
+# > ArtStation
+DOMAIN-SUFFIX,artstation.com
+
+# > ask.com
+DOMAIN-SUFFIX,ask.com
+
+# > AVG
+DOMAIN-SUFFIX,avg.com
+
+# > Axios
+DOMAIN-SUFFIX,axios.com
+
+# > Bandcamp
+DOMAIN-SUFFIX,bandcamp.com
+
+# > BandwagonHost
+DOMAIN-SUFFIX,bandwagonhost.com
+
+# > BBC
+DOMAIN-SUFFIX,bbc.com
+
+# > Behance
+DOMAIN-SUFFIX,behance.net
+
+# > Bitly
+DOMAIN-SUFFIX,bit.ly
+
+# > BitTorrent
+DOMAIN-SUFFIX,bittorrent.com
+
+# > bloglovin.com
+DOMAIN-SUFFIX,bloglovin.com
+
+# > blubrry.com
+DOMAIN-SUFFIX,blubrry.com
+
+# > Bluesky
+DOMAIN-SUFFIX,bsky.app
+DOMAIN-SUFFIX,bsky.network
+DOMAIN-SUFFIX,bsky.social
+
+# > Box
+DOMAIN-SUFFIX,box.com
+
+# > Brave
+DOMAIN-SUFFIX,brave.com
+
+# > bullguard.com
+DOMAIN-SUFFIX,bullguard.com
+
+# > C-SPAN
+DOMAIN-SUFFIX,c-span.org
+
+# > CacheFly
+DOMAIN-SUFFIX,cachefly.com
+DOMAIN-SUFFIX,cachefly.net
+
+# > castbox.fm
+DOMAIN-SUFFIX,castbox.fm
+
+# > change.org
+DOMAIN-SUFFIX,change.org
+
+# > ChatPDF
+DOMAIN-SUFFIX,chatpdf.com
+
+# > Civitai
+DOMAIN-SUFFIX,civitai.com
+
+# > CloudCone
+DOMAIN-SUFFIX,cloudcone.com
+
+# > clyp.it
+DOMAIN-SUFFIX,clyp.it
+
+# > cna.com.tw
+DOMAIN-SUFFIX,cna.com.tw
+
+# > comparitech.com
+DOMAIN-SUFFIX,comparitech.com
+
+# > conoha.jp
+DOMAIN-SUFFIX,conoha.jp
+
+# > Course Hero
+DOMAIN-SUFFIX,coursehero.com
+
+# > cutout.pro
+DOMAIN-SUFFIX,cutout.pro
+
+# > Dailymotion
+DOMAIN-SUFFIX,dailymotion.com
+
+# > Dashlane
+DOMAIN-SUFFIX,dashlane.com
+
+# > daum.net
+DOMAIN-SUFFIX,daum.net
+
+# > deadline.com
+DOMAIN-SUFFIX,deadline.com
+
+# > depositphotos.com
+DOMAIN-SUFFIX,depositphotos.com
+
+# > DeviantArt
+DOMAIN-SUFFIX,deviantart.com
+DOMAIN-SUFFIX,deviantart.net
+
+# > devv.ai
+DOMAIN-SUFFIX,devv.ai
+
+# > Dify
+DOMAIN-SUFFIX,dify.ai
+
+# > disconnect.me
+DOMAIN-SUFFIX,disconnect.me
+
+# > disqus.com
+DOMAIN-SUFFIX,disqus.com
+
+# > dlive.tv
+DOMAIN-SUFFIX,dlive.tv
+
+# > Docker
+DOMAIN-SUFFIX,docker.com
+DOMAIN-SUFFIX,docker.io
+
+# > Dow Jones
+DOMAIN-SUFFIX,dowjones.com
+
+# > DuckDuckGo
+DOMAIN-SUFFIX,duckduckgo.com
+
+# > earthcam.com
+DOMAIN-SUFFIX,earthcam.com
+
+# > edX
+DOMAIN-SUFFIX,edx-cdn.org
+
+# > encyclopedia.com
+DOMAIN-SUFFIX,encyclopedia.com
+
+# > evozi.com
+DOMAIN-SUFFIX,evozi.com
+
+# > F-Droid
+DOMAIN-SUFFIX,f-droid.org
+
+# > feeder.co
+DOMAIN-SUFFIX,feeder.co
+
+# > Feedly
+DOMAIN-SUFFIX,feedly.com
+
+# > Flickr
+DOMAIN-SUFFIX,flickr.com
+
+# > Flipboard
+DOMAIN-SUFFIX,flipboard.com
+
+# > flitto.com
+DOMAIN-SUFFIX,flitto.com
+
+# > Forbes
+DOMAIN-SUFFIX,forbes.com
+
+# > Foreign Affairs
+DOMAIN-SUFFIX,foreignaffairs.com
+
+# > Foreign Policy
+DOMAIN-SUFFIX,foreignpolicy.com
+
+# > Generated Photos
+DOMAIN-SUFFIX,generated.photos
+
+# > genius.com
+DOMAIN-SUFFIX,genius.com
+
+# > gfw.report
+DOMAIN-SUFFIX,gfw.report
+
+# > githack.com
+DOMAIN-SUFFIX,githack.com
+
+# > GitHub
+DOMAIN-SUFFIX,git.io
+
+# > GitLab
+DOMAIN-SUFFIX,gitlab.com
+
+# > glarity.app
+DOMAIN-SUFFIX,glarity.app
+
+# > GoDaddy
+DOMAIN-SUFFIX,godaddy.com
+DOMAIN-SUFFIX,x.co
+
+# > goodreads.com
+DOMAIN-SUFFIX,goodreads.com
+
+# > GraphQL
+DOMAIN-SUFFIX,graphql.org
+
+# > greasyfork.org
+DOMAIN-SUFFIX,greasyfork.org
+
+# > gumroad.com
+DOMAIN-SUFFIX,gumroad.com
+
+# > hackmd.io
+DOMAIN-SUFFIX,hackmd.io
+
+# > Heroku
+DOMAIN-SUFFIX,heroku.com
+DOMAIN-SUFFIX,herokuapp.com
+
+# > hiccears.com
+DOMAIN-SUFFIX,hiccears.com
+
+# > hket.com
+DOMAIN-SUFFIX,hket.com
+
+# > huffpost.com
+DOMAIN-SUFFIX,huffpost.com
+
+# > Hugging Face
+DOMAIN-SUFFIX,huggingface.co
+
+# > i-cable.com
+DOMAIN-SUFFIX,i-cable.com
+
+# > imageglass.org
+DOMAIN-SUFFIX,imageglass.org
+
+# > Imgur
+DOMAIN-SUFFIX,imgur.com
+
+# > independent.co.uk
+DOMAIN-SUFFIX,independent.co.uk
+
+# > Inoreader
+DOMAIN-SUFFIX,inoreader.com
+
+# > Internet Archive
+DOMAIN-SUFFIX,archive.org
+
+# > is.gd
+DOMAIN-SUFFIX,is.gd
+
+# > issuu.com
+DOMAIN-SUFFIX,issuu.com
+
+# > istockphoto.com
+DOMAIN-SUFFIX,istockphoto.com
+
+# > jsDelivr
+DOMAIN,cdn.jsdelivr.net
+
+# > justpaste.it
+DOMAIN-SUFFIX,justpaste.it
+
+# > jwplayer.com
+DOMAIN-SUFFIX,jwplayer.com
+
+# > kakao.com
+DOMAIN-SUFFIX,kakao.com
+
+# > kobo.com
+DOMAIN-SUFFIX,kobo.com
+
+# > Let's Encrypt
+DOMAIN,ocsp.int-x3.letsencrypt.org
+
+# > linux.do
+DOMAIN-SUFFIX,linux.do
+
+# > Listen Notes
+DOMAIN-SUFFIX,listennotes.com
+
+# > livestream.com
+DOMAIN-SUFFIX,livestream.com
+
+# > mailchimp.com
+DOMAIN-SUFFIX,mailchimp.com
+
+# > Mastodon
+DOMAIN-SUFFIX,joinmastodon.org
+
+# > matrix.org
+DOMAIN-SUFFIX,matrix.org
+
+# > medibang.com
+DOMAIN-SUFFIX,medibang.com
+
+# > medium.com
+DOMAIN-SUFFIX,medium.com
+
+# > MEGA
+DOMAIN-SUFFIX,mega.co.nz
+DOMAIN-SUFFIX,mega.io
+DOMAIN-SUFFIX,mega.nz
+
+# > MetaMask
+DOMAIN-SUFFIX,metamask.io
+
+# > mixlr.com
+DOMAIN-SUFFIX,mixlr.com
+
+# > mod.io
+DOMAIN-SUFFIX,mod.io
+
+# > monica.im
+DOMAIN-SUFFIX,monica.im
+
+# > moon.fm
+DOMAIN-SUFFIX,moon.fm
+
+# > mubi.com
+DOMAIN-SUFFIX,mubi.com
+
+# > Myspace
+DOMAIN-SUFFIX,myspace.com
+DOMAIN-SUFFIX,myspacecdn.com
+
+# > naver.com
+DOMAIN-SUFFIX,naver.com
+
+# > NBC News
+DOMAIN-SUFFIX,nbcnews.com
+
+# > neowin.net
+DOMAIN-SUFFIX,neowin.net
+
+# > netsarang.com
+DOMAIN-SUFFIX,netsarang.com
+
+# > New Statesman
+DOMAIN-SUFFIX,newstatesman.com
+
+# > newsweek.com
+DOMAIN-SUFFIX,newsweek.com
+
+# > nodeseek.com
+DOMAIN-SUFFIX,nodeseek.com
+
+# > now.com
+DOMAIN-SUFFIX,now.com
+
+# > ok.ru
+DOMAIN-SUFFIX,ok.ru
+
+# > omny.fm
+DOMAIN-SUFFIX,omny.fm
+
+# > OpenVPN
+DOMAIN-SUFFIX,openvpn.net
+
+# > owltail.com
+DOMAIN-SUFFIX,owltail.com
+
+# > oxfordscholarship.com
+DOMAIN-SUFFIX,oxfordscholarship.com
+
+# > parsevideo.com
+DOMAIN-SUFFIX,parsevideo.com
+
+# > paste.ee
+DOMAIN-SUFFIX,paste.ee
+
+# > pastie.org
+DOMAIN-SUFFIX,pastie.org
+
+# > patreon.com
+DOMAIN-SUFFIX,patreon.com
+
+# > pcloud.com
+DOMAIN-SUFFIX,pcloud.com
+
+# > peing.net
+DOMAIN-SUFFIX,peing.net
+
+# > player.fm
+DOMAIN-SUFFIX,player.fm
+
+# > Pocket Casts
+DOMAIN-SUFFIX,pocketcasts.com
+
+# > podbean.com
+DOMAIN-SUFFIX,podbean.com
+
+# > podwise.ai
+DOMAIN-SUFFIX,podwise.ai
+
+# > Poe
+DOMAIN-SUFFIX,poe.com
+
+# > prism-break.org
+DOMAIN-SUFFIX,prism-break.org
+
+# > privoxy.org
+DOMAIN-SUFFIX,privoxy.org
+
+# > Proton
+DOMAIN-SUFFIX,proton.me
+
+# > proxifier.com
+DOMAIN-SUFFIX,proxifier.com
+
+# > qBittorrent
+DOMAIN-SUFFIX,qbittorrent.org
+
+# > Quora
+DOMAIN-SUFFIX,quora.com
+DOMAIN-SUFFIX,quoracdn.net
+
+# > qz.com
+DOMAIN-SUFFIX,qz.com
+
+# > radioline.co
+DOMAIN-SUFFIX,radioline.co
+
+# > reabble.com
+DOMAIN-SUFFIX,reabble.com
+
+# > redditlist.com
+DOMAIN-SUFFIX,redditlist.com
+
+# > Resilio
+DOMAIN-SUFFIX,getsync.com
+DOMAIN-SUFFIX,resilio.com
+
+# > RSSHub
+DOMAIN-SUFFIX,rsshub.app
+
+# > rthk.hk
+DOMAIN-SUFFIX,rthk.hk
+
+# > RustDesk
+DOMAIN-SUFFIX,rustdesk.com
+
+# > scribd.com
+DOMAIN-SUFFIX,scribd.com
+
+# > search.com
+DOMAIN-SUFFIX,search.com
+
+# > shutterstock.com
+DOMAIN-SUFFIX,shutterstock.com
+
+# > Signal
+DOMAIN-SUFFIX,signal.org
+
+# > singlelogin.me
+DOMAIN-SUFFIX,singlelogin.me
+
+# > sketchappsources.com
+DOMAIN-SUFFIX,sketchappsources.com
+
+# > slideshare.net
+DOMAIN-SUFFIX,slideshare.net
+
+# > sm.ms
+DOMAIN-SUFFIX,sm.ms
+
+# > smartmailcloud.com
+DOMAIN-SUFFIX,smartmailcloud.com
+
+# > smh.com.au
+DOMAIN-SUFFIX,smh.com.au
+
+# > South China Morning Post
+DOMAIN-SUFFIX,scmp.com
+
+# > Speaker Deck
+DOMAIN-SUFFIX,speakerdeck.com
+
+# > spideroak.com
+DOMAIN-SUFFIX,spideroak.com
+
+# > spiegel.de
+DOMAIN-SUFFIX,spiegel.de
+
+# > startpage.com
+DOMAIN-SUFFIX,startpage.com
+
+# > Statically
+DOMAIN,cdn.statically.io
+
+# > steemit.com
+DOMAIN-SUFFIX,steemit.com
+
+# > straitstimes.com
+DOMAIN-SUFFIX,straitstimes.com
+
+# > streamable.com
+DOMAIN-SUFFIX,streamable.com
+
+# > substack.com
+DOMAIN-SUFFIX,substack.com
+
+# > Sukka
+DOMAIN,lab.skk.moe
+
+# > swissinfo.ch
+DOMAIN-SUFFIX,swissinfo.ch
+
+# > talkatone.com
+DOMAIN-SUFFIX,talkatone.com
+
+# > tapatalk.com
+DOMAIN-SUFFIX,tapatalk.com
+
+# > techspot.com
+DOMAIN-SUFFIX,techspot.com
+
+# > textnow.me
+DOMAIN-SUFFIX,textnow.me
+
+# > The Guardian
+DOMAIN-SUFFIX,theguardian.com
+
+# > The Movie Database
+DOMAIN-SUFFIX,themoviedb.org
+
+# > The New Yorker
+DOMAIN-SUFFIX,newyorker.com
+
+# > The Wall Street Journal
+DOMAIN-SUFFIX,wsj.com
+DOMAIN-SUFFIX,wsj.net
+
+# > theage.com.au
+DOMAIN-SUFFIX,theage.com.au
+
+# > theatlantic.com
+DOMAIN-SUFFIX,theatlantic.com
+
+# > theaustralian.com.au
+DOMAIN-SUFFIX,theaustralian.com.au
+
+# > theconversation.com
+DOMAIN-SUFFIX,theconversation.com
+
+# > thediplomat.com
+DOMAIN-SUFFIX,thediplomat.com
+
+# > theinitium.com
+DOMAIN-SUFFIX,theinitium.com
+
+# > TheTVDB
+DOMAIN-SUFFIX,thetvdb.com
+
+# > time.com
+DOMAIN-SUFFIX,time.com
+
+# > tineye.com
+DOMAIN-SUFFIX,tineye.com
+
+# > tiny.cc
+DOMAIN-SUFFIX,tiny.cc
+
+# > Tor Project
+DOMAIN-SUFFIX,torproject.org
+
+# > tortoisesvn.net
+DOMAIN-SUFFIX,tortoisesvn.net
+
+# > TradingView
+DOMAIN-SUFFIX,tradingview.com
+
+# > Trust Wallet
+DOMAIN-SUFFIX,trustwallet.com
+
+# > turbobit.net
+DOMAIN-SUFFIX,turbobit.net
+
+# > tutanota.com
+DOMAIN-SUFFIX,tutanota.com
+
+# > typeset.io
+DOMAIN-SUFFIX,typeset.io
+
+# > urbandictionary.com
+DOMAIN-SUFFIX,urbandictionary.com
+
+# > ustream.tv
+DOMAIN-SUFFIX,ustream.tv
+
+# > V2EX
+DOMAIN-SUFFIX,v2ex.com
+
+# > venturebeat.com
+DOMAIN-SUFFIX,venturebeat.com
+
+# > Vercel
+DOMAIN-SUFFIX,vercel.app
+
+# > viber.com
+DOMAIN-SUFFIX,viber.com
+
+# > vimeo.com
+DOMAIN-SUFFIX,vimeo.com
+
+# > vivaldi.com
+DOMAIN-SUFFIX,vivaldi.com
+
+# > voxer.com
+DOMAIN-SUFFIX,voxer.com
+
+# > vzw.com
+DOMAIN-SUFFIX,vzw.com
+
+# > washingtonpost.com
+DOMAIN-SUFFIX,washingtonpost.com
+
+# > wattpad.com
+DOMAIN-SUFFIX,wattpad.com
+
+# > welt.de
+DOMAIN-SUFFIX,welt.de
+
+# > whoer.net
+DOMAIN-SUFFIX,whoer.net
+
+# > wikimapia.org
+DOMAIN-SUFFIX,wikimapia.org
+
+# > wikiwand.com
+DOMAIN-SUFFIX,wikiwand.com
+
+# > wire.com
+DOMAIN-SUFFIX,wire.com
+
+# > WireGuard
+DOMAIN-SUFFIX,wireguard.com
+
+# > wn.com
+DOMAIN-SUFFIX,wn.com
+
+# > worldcat.org
+DOMAIN-SUFFIX,worldcat.org
+
+# > writesonic.com
+DOMAIN-SUFFIX,writesonic.com
+
+# > you-get.org
+DOMAIN-SUFFIX,you-get.org
+
+# > you.com
+DOMAIN-SUFFIX,you.com
+
+# > zaobao.com
+DOMAIN-SUFFIX,zaobao.com
+
+# > zello.com
+DOMAIN-SUFFIX,zello.com
+
+# > zeronet.io
+DOMAIN-SUFFIX,zeronet.io
+
+# > zophar.net
+DOMAIN-SUFFIX,zophar.net
+
+# > zyxel.com
+DOMAIN-SUFFIX,zyxel.com
+
 # Apple Intelligence
 DOMAIN-SUFFIX,smoot.apple.com
 DOMAIN,apple-relay.apple.com
