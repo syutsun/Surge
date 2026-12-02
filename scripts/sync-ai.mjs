@@ -124,6 +124,11 @@ export function supplement(ai, google, proxy) {
     }
     part.text = lines.join('\n') + (part === parsed.parts.at(-1) ? '\n' : '\n\n');
   }
+  const meta = parsed.parts.find(part => part.name === 'Meta');
+  if (meta && !/^# > Muse$/m.test(meta.text) && /^DOMAIN-SUFFIX,muse\.ai$/m.test(meta.text)) {
+    meta.text = meta.text.replace(/^DOMAIN-SUFFIX,muse\.ai\n?/m, '').trimEnd()
+      + '\n# > Muse\nDOMAIN-SUFFIX,muse.ai\n' + (meta === parsed.parts.at(-1) ? '' : '\n');
+  }
   return parsed.prefix + parsed.parts.map(part => part.text).join('');
 }
 export async function main() {
