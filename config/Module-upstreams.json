@@ -45,5 +45,15 @@
       "Script",
       "MITM"
     ]
+  },
+  {
+    "name": "VVebo.sgmodule",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/Egern/main/Sgmodule/VVebo_repair.sgmodule",
+    "display_name": "VVebo",
+    "minimum_bytes": 600,
+    "sections": [
+      "Script",
+      "MITM"
+    ]
   }
 ]
