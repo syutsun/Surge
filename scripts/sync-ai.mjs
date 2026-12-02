@@ -53,80 +53,19 @@ export function mergeRules(upstream,personal) {
   if(output.parts.length!==source.parts.length) throw new Error('Unexpected provider sections');
   return merged;
 }
-// Proxy mixes AI products with unrelated services from the same companies.
-const productDomains = {
-  'chatpdf.com':'ChatPDF', 'civitai.com':'Civitai', 'cutout.pro':'Cutout.Pro',
-  'devv.ai':'Devv', 'dify.ai':'Dify', 'generated.photos':'Generated Photos',
-  'glarity.app':'Glarity', 'huggingface.co':'Hugging Face', 'monica.im':'Monica',
-  'podwise.ai':'Podwise', 'poe.com':'Poe', 'typeset.io':'SciSpace',
-  'writesonic.com':'Writesonic', 'you.com':'You.com',
-  'grok.com':'xAI', 'x.ai':'xAI', 'meta.ai':'Meta', 'copilot.microsoft.com':'Copilot',
-  'perplexity.ai':'Perplexity'
-};
-const aiOnlyGroups = new Set(['OpenAI','ChatGPT','OpenRouter','Anthropic','Claude',
-  'GitHub Copilot','Copilot','Perplexity','Cursor','Groq', ...Object.values(productDomains)]);
-aiOnlyGroups.delete('xAI');
-aiOnlyGroups.delete('Meta');
-
-export function supplementFromProxy(ai, proxy) {
-  const lines = ai.trimEnd().split('\n');
-  const active = lines.filter(line => line.startsWith('DOMAIN')).map(line => line.toLowerCase().split(','));
-  const disabled = new Set(lines.filter(line => /^#\s*DOMAIN/.test(line)).map(line => line.replace(/^#\s*/, '').toLowerCase()));
-  const additions = new Map();
-  let group = '';
-  for (const raw of proxy.split(/\r?\n/)) {
-    const line = raw.split(' //')[0].trim();
-    if (line.startsWith('#')) {
-      if (!/^#\s*(?:DOMAIN|IP-|USER-AGENT)/.test(line)) group = line.match(/^# > (.+)$/)?.[1] || '';
-      continue;
-    }
-    const [kind, value, option] = line.toLowerCase().split(',');
-    if (!['domain','domain-suffix','domain-keyword','domain-wildcard'].includes(kind)) continue;
-    const root = Object.keys(productDomains).find(domain => value === domain || value.endsWith('.' + domain));
-    const service = root ? productDomains[root] : aiOnlyGroups.has(group) ? group : null;
-    if (!service || disabled.has(line.toLowerCase())) continue;
-    const covered = active.some(([type, host, flag]) => (!option || option === flag) && (
-      (type === kind && host === value) ||
-      (type === 'domain-keyword' && value.includes(host)) ||
-      (type === 'domain-suffix' && ['domain','domain-suffix'].includes(kind) && (value === host || value.endsWith('.'+host)))
-    ));
-    if (covered) continue;
-    if (!additions.has(service)) additions.set(service, []);
-    additions.get(service).push(line);
-    active.push([kind,value,option]);
-  }
-  if (!additions.size) return ai;
-  for (const [service, rules] of additions) {
-    const header = lines.findIndex(line => [`# ${service}`,`# > ${service}`].includes(line));
-    if (header < 0) { lines.push('', '# > ' + service, ...rules); continue; }
-    let end = header + 1;
-    while (end < lines.length && !/^# (?!DOMAIN[^,]*,)/.test(lines[end])) end++;
-    while (end > header + 1 && !lines[end-1].trim()) end--;
-    lines.splice(end, 0, ...rules);
-  }
-  return lines.join('\n')+'\n';
-}
-async function download(url) {
+export async function main() {
+  const personal=await readFile(PERSONAL,'utf8');
   let upstream,last;
   for(let attempt=0;attempt<3;attempt++) {
     try {
-      const response=await fetch(url,{headers:{'User-Agent':'Surge'},signal:AbortSignal.timeout(30000)});
+      const response=await fetch(SOURCE,{headers:{'User-Agent':'Surge'},signal:AbortSignal.timeout(30000)});
       if(!response.ok) throw new Error('HTTP '+response.status);
       upstream=await response.text();
       break;
     } catch(error) {last=error;}
   }
   if(!upstream) throw last || new Error('Empty upstream');
-  return upstream;
-}
-export async function main() {
-  const [personal, upstream, proxy] = await Promise.all([
-    readFile(PERSONAL,'utf8'), download(SOURCE),
-    download('https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Proxy.list')
-  ]);
-  if (!proxy.startsWith('# Proxy') || proxy.split('\n').filter(line => line.startsWith('DOMAIN')).length < 100)
-    throw new Error('Invalid upstream Proxy rules');
-  const result=supplementFromProxy(mergeRules(upstream,personal),proxy);
+  const result=mergeRules(upstream,personal);
   const output='Ruleset/AI.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);

@@ -39,12 +39,3 @@ test('personal edits become the new preserved values',()=>{
  assert.ok(result.includes('DOMAIN,new-personal.test'));
  assert.ok(!result.includes('DOMAIN,personal-openai.test'));
 });
-
-test('Proxy supplements use service groups, respect exclusions and deduplicate', async () => {
- const {supplementFromProxy} = await import('./sync-ai.mjs');
- const ai = '# OpenAI\n# > ChatGPT\nDOMAIN-SUFFIX,openai.com\n#DOMAIN,disabled.test\n';
- const proxy = '# > OpenAI\nDOMAIN,api.openai.com\nDOMAIN,disabled.test\nDOMAIN,new.test\n# > xAI\nDOMAIN-SUFFIX,x.com\nDOMAIN-SUFFIX,poe.com\n';
- const result = supplementFromProxy(ai,proxy);
- assert.equal(result,'# OpenAI\nDOMAIN,new.test\n'+ai.slice(9)+'\n# > Poe\nDOMAIN-SUFFIX,poe.com\n');
- assert.equal(supplementFromProxy(result,proxy),result);
-});
