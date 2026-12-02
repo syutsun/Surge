@@ -2,7 +2,7 @@
 
 Surge 规则集订阅：
 
-https://raw.githubusercontent.com/syutsun/Surge/main/Ruleset/AI.list
+https://raw.githubusercontent.com/syutsun/Surge/main/Ruleset/Intelligence.list
 
 上游来源（ConnersHua/RuleGo）：
 
@@ -19,7 +19,7 @@ https://github.com/ConnersHua/RuleGo/blob/master/Surge/Ruleset/Extra/AI.list
 - 仅结果变化时提交，不写入不断变化的构建时间。
 - 每次运行日志记录上游 SHA-256。
 
-修改个人内容请编辑 config/AI-personal.list（保留 # OpenAI 和 # OpenRouter 两个标题），提交后会自动重建。请不要直接修改生成文件 Ruleset/AI.list，否则后续同步会覆盖。
+修改个人内容请编辑 config/AI-personal.list（保留 # OpenAI 和 # OpenRouter 两个标题），提交后会自动重建。请不要直接修改生成文件 Ruleset/Intelligence.list，否则后续同步会覆盖。
 可在 Actions → Update personal AI rules → Run workflow 手动运行。
 
 这是分流规则集，不是 .sgmodule 模块。请在 Surge 中将原 RuleGo AI.list 规则集 URL 替换为自己的上述地址，并沿用原来的策略组。

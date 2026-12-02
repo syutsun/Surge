@@ -66,7 +66,7 @@ export async function main() {
   }
   if(!upstream) throw last || new Error('Empty upstream');
   const result=mergeRules(upstream,personal);
-  const output='Ruleset/AI.list';
+  const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);
   const sha=createHash('sha256').update(upstream).digest('hex');
