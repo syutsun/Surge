@@ -933,6 +933,36 @@ DOMAIN-SUFFIX,paypal.me
 DOMAIN-SUFFIX,paypal-mktg.com
 DOMAIN-SUFFIX,paypalobjects.com
 
+# > T-Mobile / Ultra Mobile
+DOMAIN-SUFFIX,t-mobile.com
+DOMAIN-SUFFIX,tmobile.com
+DOMAIN-SUFFIX,tmomail.net
+DOMAIN-SUFFIX,metrobyt-mobile.com
+DOMAIN-SUFFIX,ultramobile.com
+DOMAIN-SUFFIX,redirect.ultra.me
+DOMAIN,t-mobile.app.link
+DOMAIN,t-mobile.scene7.com
+DOMAIN,d3nogy11zk4v1m.cloudfront.net
+DOMAIN,solutions.invocacdn.com
+DOMAIN,cdn.moengage.com
+DOMAIN,sdk-101.moengage.com
+DOMAIN,tmobile.demdex.net
+DOMAIN,tmobile.sc.omtrdc.net
+DOMAIN,tmobile.tt.omtrdc.net
+DOMAIN,tmobilees.mpeasylink.com
+DOMAIN-SUFFIX,crl.t-mobile.com
+DOMAIN-SUFFIX,eas3.msg.t-mobile.com
+DOMAIN-SUFFIX,mascns.t-mobile.com
+DOMAIN-SUFFIX,ns.sipgeo.t-mobile.com
+DOMAIN-SUFFIX,epdg.epc.mnc240.mcc310.pub.3gppnetwork.org
+DOMAIN-SUFFIX,epdg.epc.mnc260.mcc310.pub.3gppnetwork.org
+DOMAIN-SUFFIX,ss.epdg.epc.geo.mnc260.mcc310.pub.3gppnetwork.org
+DOMAIN-SUFFIX,ss.epdg.epc.mnc260.mcc310.pub.3gppnetwork.org
+DOMAIN-SUFFIX,depdg.epc.mnc260.mcc310.pub.3gppnetwork.org
+IP-CIDR,66.94.0.0/19,no-resolve
+IP-CIDR,206.29.177.36/32,no-resolve
+IP-CIDR,208.54.0.0/16,no-resolve
+
 # Cursor
 DOMAIN-SUFFIX,cursor-cdn.com
 DOMAIN-SUFFIX,cursor.com
