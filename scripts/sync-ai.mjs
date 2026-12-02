@@ -90,23 +90,40 @@ export function supplement(ai, google, proxy) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
-  function add(provider, raw) {
+  const extraGroups = new Map();
+  function add(provider, raw, destination = groups.get(provider)) {
     const rule = raw.split(/\s+\/\//)[0].trim();
     if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) return;
     if (!/^[A-Z][A-Z0-9-]*,[^\s,]+(?:,[^\s,]+)*$/.test(rule)) throw new Error('Invalid supplement: ' + rule);
     const label = product(provider,rule);
-    const additions = groups.get(provider);
+    const additions = destination;
     if (!additions.has(label)) additions.set(label,[]);
     additions.get(label).push(rule);
     known.add(rule.toLowerCase());
   }
   for (const line of google.split(/\r?\n/)) add('Alphabet',line);
-  let group;
+  let group, inTail = false, inTelegram = false;
   for (const line of proxy.split(/\r?\n/)) {
-    if (/^#\s*>/.test(line)) group = line.replace(/^#\s*>\s*/,'').trim();
-    else if (/^#\s*(?:---|\()/.test(line)) group = undefined;
-    else if (groups.has(group)) add(group,line);
+    const header = line.match(/^#\s*>\s*(.+?)\s*$/);
+    const category = line.match(/^#\s*---\((.+?)\)---\s*$/);
+    if (header) {
+      group = header[1];
+      if (group === 'Akamai') inTail = true;
+    } else if (category) {
+      group = category[1];
+      inTelegram = group === 'Telegram';
+    } else if (/^#\s*-{3,}\s*$/.test(line)) {
+      group = undefined;
+      inTelegram = false;
+    } else if (/^# [^,]+$/.test(line)) {
+      group = line.slice(2).trim().replace(/^\((.*)\)$/, '$1');
+    } else if (!inTelegram && groups.has(group)) {
+      add(group,line);
+    } else if (inTail && group && !inTelegram && group !== 'Telegram') {
+      add(group,line,extraGroups);
+    }
   }
+  if (!inTail) throw new Error('Missing Proxy group: Akamai');
   for (const [name, additions] of groups) {
     if (!additions.size) continue;
     const part = parsed.parts.find(p => p.name === name);
@@ -129,7 +146,11 @@ export function supplement(ai, google, proxy) {
     meta.text = meta.text.replace(/^DOMAIN-SUFFIX,muse\.ai\n?/m, '').trimEnd()
       + '\n# > Muse\nDOMAIN-SUFFIX,muse.ai\n' + (meta === parsed.parts.at(-1) ? '' : '\n');
   }
-  return parsed.prefix + parsed.parts.map(part => part.text).join('');
+  const base = parsed.prefix + parsed.parts.map(part => part.text).join('');
+  if (!extraGroups.size) return base;
+  const sorted = [...extraGroups].sort(([a],[b]) => a.localeCompare(b,'en'));
+  return base.trimEnd() + '\n\n' + sorted.map(([label,rules]) =>
+    ['# > ' + label,...rules].join('\n')).join('\n\n') + '\n';
 }
 export async function main() {
   const personal=await readFile(PERSONAL,'utf8');
