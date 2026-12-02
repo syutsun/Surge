@@ -182,14 +182,14 @@ Arc|search.arc.net
   for (const host of hosts.split(' ')) prefixLabels.set(host,name);
 }
 
-export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = new Set()) {
+export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = new Set(), proxyOnly = new Set()) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
   const extraGroups = new Map();
   function add(provider, raw, destination = groups.get(provider)) {
     const rule = raw.split(/\s+\/\//)[0].trim();
-    if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) return;
+    if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase()) || proxyOnly.has(rule.toLowerCase())) return;
     if (!/^[A-Z][A-Z0-9-]*,[^\s,]+(?:,[^\s,]+)*$/.test(rule)) throw new Error('Invalid supplement: ' + rule);
     const label = product(provider,rule);
     const additions = destination;
@@ -380,7 +380,8 @@ export async function main() {
       !paypal.split(/\r?\n/).some(line => /^(?:USER-AGENT|DOMAIN(?:-SUFFIX)?),/.test(line)))
     throw new Error('Invalid upstream PayPal rules');
   const youtubeRules = new Set(youtube.split(/\r?\n/).map(line => line.trim().toLowerCase()));
-  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tmobile,youtubeRules);
+  const proxyOnly = new Set(Object.values(proxySpec.before_telegram).map(rule => rule.toLowerCase()));
+  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tmobile,youtubeRules,proxyOnly);
   const result=insertYouTube(base,youtube);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);

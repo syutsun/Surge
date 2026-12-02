@@ -34,7 +34,7 @@ def validate(data, path, spec):
     raise ValueError("Unknown validator: " + kind)
 
 
-def proxy_remainder(upstream, intelligence):
+def proxy_remainder(upstream, intelligence, before_telegram):
     def rule_key(line):
         text = line.split(" //", 1)[0].strip()
         if not text or text.startswith("#"):
@@ -47,6 +47,8 @@ def proxy_remainder(upstream, intelligence):
     result = ["# Proxy"]
     heading = "# Proxy"
     last_heading = heading
+    reserved = {rule_key(rule): label for label, rule in before_telegram.items()}
+    moved = {}
     seen = set()
     for line in upstream.decode("utf-8").splitlines():
         key = rule_key(line)
@@ -57,10 +59,19 @@ def proxy_remainder(upstream, intelligence):
         if key in included or key in seen:
             continue
         seen.add(key)
+        if key in reserved:
+            moved[reserved[key]] = line
+            continue
         if heading != last_heading:
             result.extend(["", heading])
             last_heading = heading
         result.append(line)
+    position = result.index("# ---(Telegram)---") - 1 if "# ---(Telegram)---" in result else len(result)
+    blocks = []
+    for label in before_telegram:
+        if label in moved:
+            blocks.extend(["", "# > " + label, moved[label]])
+    result[position:position] = blocks
     return ("\n".join(result) + "\n").encode(), len(seen)
 
 
@@ -87,7 +98,7 @@ def sync(item):
             data = download(spec["url"])
         count = validate(data, path, spec)
         if path == Path("Ruleset/Proxy.list"):
-            data, count = proxy_remainder(data, Path("Ruleset/Intelligence.list").read_text(encoding="utf-8"))
+            data, count = proxy_remainder(data, Path("Ruleset/Intelligence.list").read_text(encoding="utf-8"), spec["before_telegram"])
         if path.read_bytes() == data:
             print(f"{path}: unchanged")
             return True

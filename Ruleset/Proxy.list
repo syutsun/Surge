@@ -1,5 +1,14 @@
 # Proxy
 
+# > linux.do
+DOMAIN-SUFFIX,linux.do
+
+# > nodeseek.com
+DOMAIN-SUFFIX,nodeseek.com
+
+# > V2EX
+DOMAIN-SUFFIX,v2ex.com
+
 # ---(Telegram)---
 DOMAIN-SUFFIX,cdn-telegram.org
 DOMAIN-SUFFIX,comments.app

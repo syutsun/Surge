@@ -28,6 +28,11 @@
     "url": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Proxy.list",
     "validator": "selected",
     "header": "# Proxy",
+    "before_telegram": {
+      "linux.do": "DOMAIN-SUFFIX,linux.do",
+      "nodeseek.com": "DOMAIN-SUFFIX,nodeseek.com",
+      "V2EX": "DOMAIN-SUFFIX,v2ex.com"
+    },
     "minimum": 100
   },
   {

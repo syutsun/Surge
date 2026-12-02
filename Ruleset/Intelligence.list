@@ -306,9 +306,6 @@ DOMAIN-SUFFIX,kobo.com
 # > Let's Encrypt
 DOMAIN,ocsp.int-x3.letsencrypt.org
 
-# > linux.do
-DOMAIN-SUFFIX,linux.do
-
 # > Listen Notes
 DOMAIN-SUFFIX,listennotes.com
 
@@ -374,9 +371,6 @@ DOMAIN-SUFFIX,newstatesman.com
 
 # > newsweek.com
 DOMAIN-SUFFIX,newsweek.com
-
-# > nodeseek.com
-DOMAIN-SUFFIX,nodeseek.com
 
 # > now.com
 DOMAIN-SUFFIX,now.com
@@ -617,9 +611,6 @@ DOMAIN-SUFFIX,urbandictionary.com
 
 # > ustream.tv
 DOMAIN-SUFFIX,ustream.tv
-
-# > V2EX
-DOMAIN-SUFFIX,v2ex.com
 
 # > venturebeat.com
 DOMAIN-SUFFIX,venturebeat.com
