@@ -54,7 +54,7 @@ def proxy_remainder(upstream, intelligence, before_telegram):
         key = rule_key(line)
         if key is None:
             if line.startswith("# ") and "," not in line:
-                heading = "# Telegram" if line == "# ---(Telegram)---" else line
+                heading = "# > Telegram" if line in ("# ---(Telegram)---", "# Telegram") else line
             continue
         if key in included or key in seen:
             continue
@@ -66,7 +66,7 @@ def proxy_remainder(upstream, intelligence, before_telegram):
             result.extend(["", heading])
             last_heading = heading
         result.append(line)
-    position = result.index("# Telegram") - 1 if "# Telegram" in result else len(result)
+    position = result.index("# > Telegram") - 1 if "# > Telegram" in result else len(result)
     blocks = []
     for label in before_telegram:
         if label in moved:
