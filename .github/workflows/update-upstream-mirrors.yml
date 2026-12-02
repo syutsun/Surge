@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - Ruleset/Intelligence.list
       - config/Upstream-mirrors.json
       - scripts/sync_upstream_mirrors.py
       - scripts/sync_advertising.py

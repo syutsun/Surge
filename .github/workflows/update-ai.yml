@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - Ruleset/Google.list
-      - Ruleset/Proxy.list
+      - config/Upstream-mirrors.json
       - config/AI-personal.list
       - scripts/sync-ai.mjs
       - scripts/test-sync-ai.mjs

@@ -34,11 +34,43 @@ def validate(data, path, spec):
     raise ValueError("Unknown validator: " + kind)
 
 
+def proxy_remainder(upstream, intelligence):
+    def rule_key(line):
+        text = line.split(" //", 1)[0].strip()
+        if not text or text.startswith("#"):
+            return None
+        return tuple(field.strip().casefold() for field in text.split(","))
+
+    included = {key for line in intelligence.splitlines() if (key := rule_key(line))}
+    if not included:
+        raise ValueError("No active Intelligence rules")
+    result = ["# Proxy"]
+    heading = "# Proxy"
+    last_heading = heading
+    seen = set()
+    for line in upstream.decode("utf-8").splitlines():
+        key = rule_key(line)
+        if key is None:
+            if line.startswith("# ") and "," not in line:
+                heading = line
+            continue
+        if key in included or key in seen:
+            continue
+        seen.add(key)
+        if heading != last_heading:
+            result.extend(["", heading])
+            last_heading = heading
+        result.append(line)
+    return ("\n".join(result) + "\n").encode(), len(seen)
+
+
 def sync(item):
     path, spec = item
     try:
         data = download(spec["url"])
         count = validate(data, path, spec)
+        if path == Path("Ruleset/Proxy.list"):
+            data, count = proxy_remainder(data, Path("Ruleset/Intelligence.list").read_text(encoding="utf-8"))
         if path.read_bytes() == data:
             print(f"{path}: unchanged")
             return True

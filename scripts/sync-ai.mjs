@@ -298,20 +298,30 @@ export function supplement(ai, google, proxy) {
   return base.trimEnd() + '\n\n' + sorted.map(([label,rules]) =>
     ['# > ' + label,...rules].join('\n')).join('\n\n') + '\n';
 }
-export async function main() {
-  const personal=await readFile(PERSONAL,'utf8');
+async function download(url) {
   let upstream,last;
   for(let attempt=0;attempt<3;attempt++) {
     try {
-      const response=await fetch(SOURCE,{headers:{'User-Agent':'Surge'},signal:AbortSignal.timeout(30000)});
+      const response=await fetch(url,{headers:{'User-Agent':'Surge'},signal:AbortSignal.timeout(30000)});
       if(!response.ok) throw new Error('HTTP '+response.status);
       upstream=await response.text();
       break;
     } catch(error) {last=error;}
   }
   if(!upstream) throw last || new Error('Empty upstream');
-  const result=supplement(mergeRules(upstream,personal),
-    await readFile('Ruleset/Google.list','utf8'), await readFile('Ruleset/Proxy.list','utf8'));
+  return upstream;
+}
+
+export async function main() {
+  const manifest = JSON.parse(await readFile('config/Upstream-mirrors.json','utf8'));
+  const proxySpec = manifest.find(spec => spec.path === 'Ruleset/Proxy.list');
+  const [upstream,personal,google,proxy] = await Promise.all([
+    download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url)
+  ]);
+  if (proxy.split(/\r?\n/,1)[0] !== proxySpec.header ||
+      proxy.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < proxySpec.minimum)
+    throw new Error('Invalid upstream Proxy rules');
+  const result=supplement(mergeRules(upstream,personal),google,proxy);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);

@@ -1,8 +1,8 @@
-# 六份 RuleGo 规则原样同步
+# 六份 RuleGo 规则同步
 
 每 24 小时检查一次，计划北京时间每天 08:00，由统一任务依次运行；实际 GitHub 调度可能延迟。
 每份文件独立下载和校验，失败时只保留该文件的上一版。
-原样保留规则、注释及停用项，不添加个人补丁、不去重、不合并其他来源。
+Proxy.list 只保留 RuleGo Proxy 上游中未被仓库 Intelligence.list 收录的有效规则，按规则类型、值和选项查重。Intelligence 独立读取完整的 RuleGo Proxy 上游。其余五份规则原样同步。
 
 | 本仓库文件 | ConnersHua/RuleGo master 上游路径 |
 |---|---|
