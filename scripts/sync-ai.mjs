@@ -62,7 +62,6 @@ function product(provider, rule) {
     if (['blogger.com','.blogspot.'].includes(host)) return 'Blogger';
     if (host === 'tenor.com') return 'Tenor';
     if (['go.dev','golang.org'].includes(host)) return 'Go';
-    if (['youtu.be','youtube-nocookie.com','youtube.com','yt.be','ytimg.com'].includes(host)) return 'YouTube';
     if (host === 'gmail') return 'Gmail';
     return 'Google';
   }
@@ -183,7 +182,7 @@ Arc|search.arc.net
   for (const host of hosts.split(' ')) prefixLabels.set(host,name);
 }
 
-export function supplement(ai, google, proxy, paypal, tmobile) {
+export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = new Set()) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
@@ -207,7 +206,9 @@ export function supplement(ai, google, proxy, paypal, tmobile) {
     const rules = imported.get(name);
     if (rules) parsed.parts.push({name,text:[header,...rules].join('\n')});
   }
-  for (const line of google.split(/\r?\n/)) add('Alphabet',line);
+  for (const line of google.split(/\r?\n/)) {
+    if (!youtubeRules.has(line.trim().toLowerCase())) add('Alphabet',line);
+  }
   let group, inTail = false, inTelegram = false;
   for (const line of proxy.split(/\r?\n/)) {
     const header = line.match(/^#\s*>\s*(.+?)\s*$/);
@@ -320,6 +321,36 @@ export function supplement(ai, google, proxy, paypal, tmobile) {
   return base.trimEnd() + '\n\n' + sorted.map(([label,rules]) =>
     ['# > ' + label,...rules].join('\n')).join('\n\n') + '\n';
 }
+export function insertYouTube(text, source) {
+  validateLines(source);
+  const rules = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  if (!rules.length || !source.startsWith('# > YouTube')) throw new Error('Invalid YouTube ruleset');
+  const existing = text.split('\n').filter(line => line && !line.startsWith('#')).map(line => line.toLowerCase().split(','));
+  const missing = [];
+  for (const rule of rules) {
+    const [kind, host, option] = rule.toLowerCase().split(',');
+    const covered = existing.some(([type, value, flag]) => (!option || option === flag) && (
+      (type === kind && value === host) ||
+      (['domain','domain-suffix'].includes(kind) && (
+        (type === 'domain-keyword' && host.includes(value)) ||
+        (type === 'domain-suffix' && (host === value || host.endsWith('.' + value)))
+      ))
+    ));
+    if (!covered) {
+      missing.push(rule);
+      existing.push([kind,host,option]);
+    }
+  }
+  if (!missing.length) return text;
+  const parts = sections(text);
+  const alphabet = parts.parts.find(part => part.name === 'Alphabet');
+  if (!alphabet) throw new Error('Missing Alphabet section');
+  const lines = alphabet.text.trimEnd().split('\n');
+  const gmail = lines.indexOf('# > Gmail');
+  lines.splice(gmail < 0 ? lines.length : gmail, 0, '# > YouTube', ...missing);
+  alphabet.text = lines.join('\n') + (alphabet === parts.parts.at(-1) ? '\n' : '\n\n');
+  return parts.prefix + parts.parts.map(part => part.text).join('');
+}
 async function download(url) {
   let upstream,last;
   for(let attempt=0;attempt<3;attempt++) {
@@ -338,9 +369,9 @@ export async function main() {
   const manifest = JSON.parse(await readFile('config/Upstream-mirrors.json','utf8'));
   const proxySpec = manifest.find(spec => spec.path === 'Ruleset/Proxy.list');
   const paypalSpec = manifest.find(spec => spec.path === 'Ruleset/PayPal.list');
-  const [upstream,personal,google,proxy,paypal,tmobile] = await Promise.all([
+  const [upstream,personal,google,proxy,paypal,tmobile,youtube] = await Promise.all([
     download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url),download(paypalSpec.url),
-    readFile('Ruleset/T-Mobile.list','utf8')
+    readFile('Ruleset/T-Mobile.list','utf8'),readFile('Ruleset/Streaming/YouTube.list','utf8')
   ]);
   if (proxy.split(/\r?\n/,1)[0] !== proxySpec.header ||
       proxy.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < proxySpec.minimum)
@@ -348,7 +379,9 @@ export async function main() {
   if (paypal.split(/\r?\n/,1)[0] !== paypalSpec.header ||
       !paypal.split(/\r?\n/).some(line => /^(?:USER-AGENT|DOMAIN(?:-SUFFIX)?),/.test(line)))
     throw new Error('Invalid upstream PayPal rules');
-  const result=supplement(mergeRules(upstream,personal),google,proxy,paypal,tmobile);
+  const youtubeRules = new Set(youtube.split(/\r?\n/).map(line => line.trim().toLowerCase()));
+  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tmobile,youtubeRules);
+  const result=insertYouTube(base,youtube);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);
