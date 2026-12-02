@@ -34,75 +34,11 @@ def validate(data, path, spec):
     raise ValueError("Unknown validator: " + kind)
 
 
-def active_rules(data):
-    for raw in data.decode("utf-8").splitlines():
-        rule = raw.split(" //", 1)[0].strip()
-        if rule and not rule.startswith("#"):
-            yield rule
-
-
-def append_ai_rules(proxy, ai):
-    rules = [rule.lower().split(",") for rule in active_rules(proxy)]
-    additions = {}
-    provider = None
-    for raw in ai.decode("utf-8").splitlines():
-        rule = raw.split(" //", 1)[0].strip()
-        if rule.startswith("# ") and not rule.startswith("# >") and "," not in rule:
-            provider = rule[2:].strip()
-        if not rule or rule.startswith("#"):
-            continue
-        if not provider:
-            raise ValueError("AI rule without a provider: " + rule)
-        fields = rule.lower().split(",")
-        kind, value, *options = fields
-        if kind not in ("domain", "domain-suffix", "domain-keyword", "domain-wildcard"):
-            raise ValueError("Unexpected AI rule: " + rule)
-        for other_kind, other_value, *other_options in rules:
-            if options and options != other_options:
-                continue
-            if (kind, value) == (other_kind, other_value):
-                break
-            if (other_kind == "domain-suffix" and kind in ("domain", "domain-suffix")
-                    and (value == other_value or value.endswith("." + other_value))):
-                break
-            if other_kind == "domain-keyword" and other_value in value:
-                break
-        else:
-            additions.setdefault(provider, []).append(rule)
-            rules.append(fields)
-    if not additions:
-        return proxy
-    lines = proxy.decode("utf-8").splitlines()
-    aliases = {"Google": "Alphabet", "Apple Intelligence": "Apple"}
-    for name, extra in additions.items():
-        headings = [line.strip().casefold() for line in lines]
-        targets = [name, aliases.get(name, name)]
-        for target in targets:
-            heading = "# > " + target.casefold()
-            if heading in headings:
-                end = headings.index(heading) + 1
-                while end < len(lines):
-                    line = lines[end].strip()
-                    if line.startswith("#") and "," not in line:
-                        break
-                    end += 1
-                while end > 0 and not lines[end - 1].strip():
-                    end -= 1
-                lines[end:end] = extra
-                break
-        else:
-            lines.extend(["", "# > " + name, *extra])
-    return ("\n".join(lines) + "\n").encode()
-
-
 def sync(item):
     path, spec = item
     try:
         data = download(spec["url"])
         count = validate(data, path, spec)
-        if path == Path("Ruleset/Proxy.list"):
-            data = append_ai_rules(data, Path("Ruleset/AI.list").read_bytes())
-            count = validate(data, path, spec)
         if path.read_bytes() == data:
             print(f"{path}: unchanged")
             return True
