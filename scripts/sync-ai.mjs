@@ -53,6 +53,73 @@ export function mergeRules(upstream,personal) {
   if(output.parts.length!==source.parts.length) throw new Error('Unexpected provider sections');
   return merged;
 }
+// More specific product labels for the otherwise flat source groups.
+function product(provider, rule) {
+  const host = rule.split(',')[1].toLowerCase();
+  if (provider === 'Google') {
+    if (['youtu.be','youtube-nocookie.com','youtube.com','yt.be','ytimg.com'].includes(host)) return 'YouTube';
+    if (host === 'gmail') return 'Gmail';
+  }
+  if (provider === 'Meta') {
+    if (host.includes('instagram')) return 'Instagram';
+    if (host.includes('whatsapp')) return 'WhatsApp';
+    if (host.startsWith('threads.')) return 'Threads';
+    if (['m.me','messenger.com'].includes(host)) return 'Messenger';
+    if (host.includes('oculus')) return 'Oculus';
+    if (/^(fb|facebook|\.facebook)/.test(host)) return 'Facebook';
+  }
+  if (provider === 'Microsoft') {
+    if (host.includes('github')) return 'GitHub';
+    if (host.includes('xboxlive')) return 'Xbox';
+    if (host.includes('onedrive')) return 'OneDrive';
+    if (host === 'bing.com') return 'Bing';
+    if (['linkedin.com','licdn.com'].includes(host)) return 'LinkedIn';
+    if (host === 'msn.com') return 'MSN';
+  }
+  if (provider === 'xAI' && /^(periscope\.tv|pscp\.tv|t\.co|tweetdeck\.com|twimg\.(co|com)|twitpic\.com|twitter\.(com|jp)|vine\.co|x\.com)$/.test(host)) return 'X (Twitter)';
+  return provider;
+}
+
+export function supplement(ai, google, proxy) {
+  const parsed = sections(ai);
+  const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
+  const groups = new Map(['Google','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
+  function add(provider, raw) {
+    const rule = raw.split(/\s+\/\//)[0].trim();
+    if (!rule || rule.startsWith('#') || known.has(rule.toLowerCase())) return;
+    if (!/^[A-Z][A-Z0-9-]*,[^\s,]+(?:,[^\s,]+)*$/.test(rule)) throw new Error('Invalid supplement: ' + rule);
+    const label = product(provider,rule);
+    const additions = groups.get(provider);
+    if (!additions.has(label)) additions.set(label,[]);
+    additions.get(label).push(rule);
+    known.add(rule.toLowerCase());
+  }
+  for (const line of google.split(/\r?\n/)) add('Google',line);
+  let group;
+  for (const line of proxy.split(/\r?\n/)) {
+    if (/^#\s*>/.test(line)) group = line.replace(/^#\s*>\s*/,'').trim();
+    else if (/^#\s*(?:---|\()/.test(line)) group = undefined;
+    else if (group !== 'Google' && groups.has(group)) add(group,line);
+  }
+  for (const [name, additions] of groups) {
+    if (!additions.size) continue;
+    const part = parsed.parts.find(p => p.name === name);
+    if (!part) throw new Error('Missing Intelligence provider: ' + name);
+    const lines = part.text.trimEnd().split('\n');
+    for (const [label,rules] of additions) {
+      const header = '# > ' + label;
+      const start = lines.indexOf(header);
+      if (start < 0) lines.push(header,...rules);
+      else {
+        let end = start + 1;
+        while (end < lines.length && !lines[end].startsWith('# > ')) end++;
+        lines.splice(end,0,...rules);
+      }
+    }
+    part.text = lines.join('\n') + (part === parsed.parts.at(-1) ? '\n' : '\n\n');
+  }
+  return parsed.prefix + parsed.parts.map(part => part.text).join('');
+}
 export async function main() {
   const personal=await readFile(PERSONAL,'utf8');
   let upstream,last;
@@ -65,7 +132,8 @@ export async function main() {
     } catch(error) {last=error;}
   }
   if(!upstream) throw last || new Error('Empty upstream');
-  const result=mergeRules(upstream,personal);
+  const result=supplement(mergeRules(upstream,personal),
+    await readFile('Ruleset/Google.list','utf8'), await readFile('Ruleset/Proxy.list','utf8'));
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);

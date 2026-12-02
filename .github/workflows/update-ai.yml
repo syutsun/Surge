@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     paths:
+      - Ruleset/Google.list
+      - Ruleset/Proxy.list
       - config/AI-personal.list
       - scripts/sync-ai.mjs
       - scripts/test-sync-ai.mjs
