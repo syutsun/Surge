@@ -184,6 +184,7 @@ Arc|search.arc.net
 
 export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = new Set(), proxyOnly = new Set()) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
+  parsed.parts = parsed.parts.filter(part => part.name !== 'Doubao');
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
   const extraGroups = new Map();
@@ -312,7 +313,7 @@ export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = ne
     apple.text = prefix + '\n\n' + apple.text;
   }
   const preferred = ['Apple Intelligence','Anthropic','OpenAI','OpenRouter','Alphabet','Meta',
-    'Microsoft','xAI','Cloudflare','PayPal','T-Mobile','Cursor','Zed','Groq','JetBrains AI','Perplexity','Doubao'];
+    'Microsoft','xAI','Cloudflare','PayPal','T-Mobile','Cursor','Zed','Groq','JetBrains AI','Perplexity'];
   const rank = new Map(preferred.map((name,index) => [name,index]));
   parsed.parts.sort((a,b) => (rank.get(a.name) ?? preferred.length) - (rank.get(b.name) ?? preferred.length));
   const base = parsed.prefix + parsed.parts.map(part => part.text.trimEnd()).join('\n\n') + '\n';

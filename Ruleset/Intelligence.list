@@ -978,13 +978,6 @@ DOMAIN-SUFFIX,perplexity.ai
 DOMAIN-SUFFIX,pplx.ai
 DOMAIN,pplx-res.cloudinary.com
 
-# Doubao
-# > Doubao Dola
-DOMAIN-SUFFIX,cici.com,extended-matching
-DOMAIN-SUFFIX,ciciai.com,extended-matching
-DOMAIN-SUFFIX,dola.com,extended-matching
-DOMAIN-SUFFIX,byteoversea.com,extended-matching
-
 # > Akamai
 DOMAIN,a248.e.akamai.net
 DOMAIN,a771.dscq.akamai.net
