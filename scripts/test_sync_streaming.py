@@ -1,6 +1,6 @@
 import unittest
 from sync_streaming import (
-    add_spotify_rules, merge_rules, comment_youtube, section_span,
+    add_spotify_rules, merge_rules, comment_section, section_span,
     build_outputs,
 )
 
@@ -47,7 +47,8 @@ class SpotifyAdditions(unittest.TestCase):
         self.assertEqual(outputs["Ruleset/Streaming/Spotify.list"],
                          add_spotify_rules(standalone,self.personal).encode())
         combined = outputs["Ruleset/Streaming/!CN.list"].decode()
-        self.assertIn("DOMAIN,old-upstream.test\n",combined)
+        start, end = section_span(combined, "Spotify")
+        self.assertEqual(combined[start:end], "# > Spotify\n# DOMAIN-SUFFIX,spotify.com\n# DOMAIN,old-upstream.test\n# DOMAIN-SUFFIX,spotifycdn.com\n")
         self.assertNotIn("standalone-upstream.test",combined)
         start,end=section_span(combined,"YouTube")
         self.assertFalse(any(line.strip() and not line.startswith("#") for line in combined[start:end].splitlines()))
@@ -56,17 +57,17 @@ class YouTubePolicy(unittest.TestCase):
     def test_current_and_future_youtube_rules_are_commented_only_in_section(self):
         source="# > YouTube\nDOMAIN,youtube.com\n#DOMAIN,disabled.test\nDOMAIN,new.test\n# > Other\nDOMAIN,other.test\n"
         expected="# > YouTube\n# DOMAIN,youtube.com\n#DOMAIN,disabled.test\n# DOMAIN,new.test\n# > Other\nDOMAIN,other.test\n"
-        self.assertEqual(comment_youtube(source),expected)
-        self.assertEqual(comment_youtube(expected),expected)
+        self.assertEqual(comment_section(source, "YouTube"),expected)
+        self.assertEqual(comment_section(expected, "YouTube"),expected)
 
     def test_crlf_and_category_boundary_are_preserved(self):
         source="# > YouTube\r\nDOMAIN,youtube.com\r\n# (Other)\r\nDOMAIN,other.test\r\n"
-        self.assertEqual(comment_youtube(source),source.replace("\r\nDOMAIN,youtube.com","\r\n# DOMAIN,youtube.com"))
+        self.assertEqual(comment_section(source, "YouTube"),source.replace("\r\nDOMAIN,youtube.com","\r\n# DOMAIN,youtube.com"))
 
     def test_missing_or_duplicate_youtube_header_fails(self):
         for source in ("# > Renamed\nDOMAIN,test\n","# > YouTube\nDOMAIN,a\n# > YouTube\nDOMAIN,b\n"):
             with self.assertRaises(ValueError):
-                comment_youtube(source)
+                comment_section(source, "YouTube")
 
 if __name__ == "__main__":
     unittest.main()

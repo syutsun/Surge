@@ -1,4 +1,4 @@
-"""Sync RuleGo streaming lists; sync upstream Spotify with personal additions and comment YouTube in !CN only."""
+"""Sync RuleGo streaming lists; sync upstream Spotify with personal additions and comment Spotify and YouTube in !CN only."""
 from pathlib import Path
 import hashlib
 import ipaddress
@@ -25,8 +25,8 @@ def spotify_span(text):
     return section_span(text, "Spotify")
 
 
-def comment_youtube(text):
-    start, end = section_span(text, "YouTube")
+def comment_section(text, name):
+    start, end = section_span(text, name)
     block = text[start:end]
     # Preserve the title, existing comments, whitespace and following providers.
     commented = "".join(
@@ -34,7 +34,7 @@ def comment_youtube(text):
         for line in block.splitlines(keepends=True)
     )
     if validate_rules(commented, 0) != 0:
-        raise ValueError("YouTube rules are still active")
+        raise ValueError(f"{name} rules are still active")
     return text[:start] + commented + text[end:]
 
 
@@ -108,8 +108,11 @@ def merge_rules(upstream, personal):
 
 
 def build_outputs(upstream, personal, spotify_upstream):
+    combined = merge_rules(upstream, personal)
+    for name in ("Spotify", "YouTube"):
+        combined = comment_section(combined, name)
     return {
-        str(OUTPUT): comment_youtube(merge_rules(upstream, personal)).encode("utf-8"),
+        str(OUTPUT): combined.encode("utf-8"),
         "Ruleset/Streaming/Spotify.list": add_spotify_rules(spotify_upstream, personal).encode("utf-8"),
     }
 
