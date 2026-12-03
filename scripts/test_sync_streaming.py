@@ -9,7 +9,7 @@ class SpotifyAdditions(unittest.TestCase):
         self.personal = "# > Spotify\nDOMAIN-SUFFIX,spotifycdn.com\n"
         self.spotify = "# > Spotify\nDOMAIN-SUFFIX,spotify.com\nDOMAIN,old-upstream.test\n"
         self.before = "# Streaming Media\n# > Before\n" + "DOMAIN,keep.test\n"*100
-        self.after = "# > TIDAL\nDOMAIN-SUFFIX,tidal.com\n# > YouTube\nDOMAIN-SUFFIX,youtube.com\n# > Future Provider\nDOMAIN,future.test\n"
+        self.after = "# > TikTok\nDOMAIN-SUFFIX,tiktok.com\n# > TIDAL\nDOMAIN-SUFFIX,tidal.com\n# > YouTube\nDOMAIN-SUFFIX,youtube.com\n# > Future Provider\nDOMAIN,future.test\n"
         self.combined = self.before + self.spotify + self.after
 
     def test_preserves_only_the_configured_addition(self):
@@ -49,6 +49,7 @@ class SpotifyAdditions(unittest.TestCase):
         combined = outputs["Ruleset/Streaming/!CN.list"].decode()
         start, end = section_span(combined, "Spotify")
         self.assertEqual(combined[start:end], "# > Spotify\n# DOMAIN-SUFFIX,spotify.com\n# DOMAIN,old-upstream.test\n# DOMAIN-SUFFIX,spotifycdn.com\n")
+        self.assertIn("# > TikTok\n# DOMAIN-SUFFIX,tiktok.com\n# > TIDAL",combined)
         self.assertNotIn("standalone-upstream.test",combined)
         start,end=section_span(combined,"YouTube")
         self.assertFalse(any(line.strip() and not line.startswith("#") for line in combined[start:end].splitlines()))

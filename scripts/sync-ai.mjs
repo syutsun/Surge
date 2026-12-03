@@ -182,7 +182,7 @@ Arc|search.arc.net
   for (const host of hosts.split(' ')) prefixLabels.set(host,name);
 }
 
-export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = new Set(), proxyOnly = new Set()) {
+export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRules = new Set(), proxyOnly = new Set()) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   parsed.parts = parsed.parts.filter(part => part.name !== 'Doubao');
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
@@ -200,6 +200,7 @@ export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = ne
   }
   for (const [name,header,source] of [
     ['PayPal','# > PayPal',paypal],
+    ['TikTok','# > TikTok',tiktok],
     ['T-Mobile','# > T-Mobile / Ultra Mobile',tmobile]
   ]) {
     const imported = new Map();
@@ -313,7 +314,7 @@ export function supplement(ai, google, proxy, paypal, tmobile, youtubeRules = ne
     apple.text = prefix + '\n\n' + apple.text;
   }
   const preferred = ['Apple Intelligence','Anthropic','OpenAI','OpenRouter','Alphabet','Meta',
-    'Microsoft','xAI','Cloudflare','PayPal','T-Mobile','Cursor','Zed','Groq','JetBrains AI','Perplexity'];
+    'Microsoft','xAI','Cloudflare','PayPal','TikTok','T-Mobile','Cursor','Zed','Groq','JetBrains AI','Perplexity'];
   const rank = new Map(preferred.map((name,index) => [name,index]));
   parsed.parts.sort((a,b) => (rank.get(a.name) ?? preferred.length) - (rank.get(b.name) ?? preferred.length));
   const base = parsed.prefix + parsed.parts.map(part => part.text.trimEnd()).join('\n\n') + '\n';
@@ -370,9 +371,10 @@ export async function main() {
   const manifest = JSON.parse(await readFile('config/Upstream-mirrors.json','utf8'));
   const proxySpec = manifest.find(spec => spec.path === 'Ruleset/Proxy.list');
   const paypalSpec = manifest.find(spec => spec.path === 'Ruleset/PayPal.list');
-  const [upstream,personal,google,proxy,paypal,tmobile,youtube] = await Promise.all([
+  const [upstream,personal,google,proxy,paypal,tmobile,youtube,streaming] = await Promise.all([
     download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url),download(paypalSpec.url),
-    readFile('Ruleset/T-Mobile.list','utf8'),readFile('Ruleset/Streaming/YouTube.list','utf8')
+    readFile('Ruleset/T-Mobile.list','utf8'),readFile('Ruleset/Streaming/YouTube.list','utf8'),
+    download('https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Streaming/!CN.list')
   ]);
   if (proxy.split(/\r?\n/,1)[0] !== proxySpec.header ||
       proxy.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < proxySpec.minimum)
@@ -382,7 +384,11 @@ export async function main() {
     throw new Error('Invalid upstream PayPal rules');
   const youtubeRules = new Set(youtube.split(/\r?\n/).map(line => line.trim().toLowerCase()));
   const proxyOnly = new Set(Object.values(proxySpec.before_telegram).map(rule => rule.toLowerCase()));
-  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tmobile,youtubeRules,proxyOnly);
+  const tiktokSections = streaming.split(/^(?=# (?:> |\())/m)
+    .filter(block => /^# > TikTok[ \t]*\r?$/m.test(block));
+  if (tiktokSections.length !== 1 || !/^DOMAIN(?:-[A-Z]+)?,/m.test(tiktokSections[0]))
+    throw new Error('Missing, empty or duplicate upstream TikTok section');
+  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tiktokSections[0],tmobile,youtubeRules,proxyOnly);
   const result=insertYouTube(base,youtube);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);

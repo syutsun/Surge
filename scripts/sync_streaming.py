@@ -1,4 +1,4 @@
-"""Sync RuleGo streaming lists; sync upstream Spotify with personal additions and comment Spotify and YouTube in !CN only."""
+"""Sync RuleGo streaming lists; sync upstream Spotify with personal additions and comment Spotify, TikTok and YouTube in !CN only."""
 from pathlib import Path
 import hashlib
 import ipaddress
@@ -109,7 +109,7 @@ def merge_rules(upstream, personal):
 
 def build_outputs(upstream, personal, spotify_upstream):
     combined = merge_rules(upstream, personal)
-    for name in ("Spotify", "YouTube"):
+    for name in ("Spotify", "TikTok", "YouTube"):
         combined = comment_section(combined, name)
     return {
         str(OUTPUT): combined.encode("utf-8"),
