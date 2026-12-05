@@ -725,6 +725,7 @@ DOMAIN,s3.eu-central-1.amazonaws.com
 
 # Anthropic
 # > Claude
+DOMAIN-SUFFIX,hcaptcha.com
 DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.com

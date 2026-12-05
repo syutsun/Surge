@@ -186,6 +186,14 @@ export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRu
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   parsed.parts = parsed.parts.filter(part => part.name !== 'Doubao');
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
+  const anthropic = parsed.parts.find(part => part.name === 'Anthropic');
+  const claudeHeader = /^# > Claude$/m;
+  if (!anthropic || !claudeHeader.test(anthropic.text)) throw new Error('Missing Claude section');
+  const captchaRule = 'DOMAIN-SUFFIX,hcaptcha.com';
+  if (!anthropic.text.split('\n').some(line => line.trim().toLowerCase() === captchaRule.toLowerCase())) {
+    anthropic.text = anthropic.text.replace(claudeHeader, '# > Claude\n' + captchaRule);
+  }
+  known.add(captchaRule.toLowerCase());
   const groups = new Map(['Alphabet','Meta','Microsoft','xAI'].map(name => [name,new Map()]));
   const extraGroups = new Map();
   function add(provider, raw, destination = groups.get(provider)) {
