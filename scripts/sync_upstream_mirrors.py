@@ -65,7 +65,7 @@ def proxy_remainder(upstream, intelligence, before_telegram):
         if heading != last_heading:
             result.extend(["", heading])
             last_heading = heading
-        result.append("# " + line if heading == "# > Telegram" else line)
+        result.append(line)
     position = result.index("# > Telegram") - 1 if "# > Telegram" in result else len(result)
     blocks = []
     for label in before_telegram:
