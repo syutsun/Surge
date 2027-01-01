@@ -87,103 +87,11 @@ function product(provider, rule) {
 }
 
 // The unlabeled Proxy prefix uses service names where known and the exact host otherwise.
-const prefixLabels = new Map();
-for (const row of `
-Z-Library|singlelogin.me
-Lianhe Zaobao|zaobao.com zaobao.com.sg
-500px|500px.com
-9GAG|9gag.com 9cache.com
-ABC|abc.com
-Anchor|anchor.fm
-Anna's Archive|annas-archive.org
-Alliance for Open Media|aomedia.org
-APKMirror|apkmirror.com
-APKPure|apkpure.com
-Internet Archive|archive.org
-Archive of Our Own|archiveofourown.org
-ArtStation|artstation.com
-AVG|avg.com
-Axios|axios.com
-Bandcamp|bandcamp.com
-BandwagonHost|bandwagonhost.com
-BBC|bbc.com
-Behance|behance.net
-Bitly|bit.ly
-BitTorrent|bittorrent.com
-Box|box.com
-Brave|brave.com
-Bluesky|bsky.app bsky.network bsky.social
-CacheFly|cachefly.com cachefly.net
-ChatPDF|chatpdf.com
-Civitai|civitai.com
-CloudCone|cloudcone.com
-Course Hero|coursehero.com
-C-SPAN|c-span.org
-Dailymotion|dailymotion.com
-Dashlane|dashlane.com
-DeviantArt|deviantart.com deviantart.net
-Dify|dify.ai
-Docker|docker.com docker.io
-Dow Jones|dowjones.com
-DuckDuckGo|duckduckgo.com
-edX|edx-cdn.org
-F-Droid|f-droid.org
-Feedly|feedly.com
-Flickr|flickr.com
-Flipboard|flipboard.com
-Forbes|forbes.com
-Foreign Affairs|foreignaffairs.com
-Foreign Policy|foreignpolicy.com
-Generated Photos|generated.photos
-GitHub|git.io
-GitLab|gitlab.com
-GoDaddy|godaddy.com x.co
-GraphQL|graphql.org
-Heroku|heroku.com herokuapp.com
-Hugging Face|huggingface.co
-Imgur|imgur.com
-Inoreader|inoreader.com
-Mastodon|joinmastodon.org
-Listen Notes|listennotes.com
-MEGA|mega.co.nz mega.io mega.nz
-MetaMask|metamask.io
-Myspace|myspace.com myspacecdn.com
-NBC News|nbcnews.com
-New Statesman|newstatesman.com
-The New Yorker|newyorker.com
-OpenVPN|openvpn.net
-Pocket Casts|pocketcasts.com
-Poe|poe.com
-Proton|proton.me
-qBittorrent|qbittorrent.org
-Quora|quora.com quoracdn.net
-Resilio|getsync.com resilio.com
-RSSHub|rsshub.app
-RustDesk|rustdesk.com
-Signal|signal.org
-South China Morning Post|scmp.com
-Speaker Deck|speakerdeck.com
-The Guardian|theguardian.com
-The Movie Database|themoviedb.org
-TheTVDB|thetvdb.com
-Tor Project|torproject.org
-TradingView|tradingview.com
-Trust Wallet|trustwallet.com
-V2EX|v2ex.com
-Vercel|vercel.app
-WireGuard|wireguard.com
-The Wall Street Journal|wsj.com wsj.net
-jsDelivr|cdn.jsdelivr.net
-Statically|cdn.statically.io
-Sukka|lab.skk.moe
-Let's Encrypt|ocsp.int-x3.letsencrypt.org
-Arc|search.arc.net
-`.trim().split('\n')) {
-  const [name, hosts] = row.split('|');
-  for (const host of hosts.split(' ')) prefixLabels.set(host,name);
-}
+const prefixLabels = new Map(Object.entries(
+  JSON.parse(await readFile(new URL('../config/Proxy-labels.json', import.meta.url), 'utf8'))
+));
 
-export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRules = new Set(), proxyOnly = new Set()) {
+export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRules = new Set(), proxyOnly = new Set(), proxyRemainder = []) {
   const parsed = sections(ai.replace(/^# Google$/m, '# Alphabet'));
   parsed.parts = parsed.parts.filter(part => part.name !== 'Doubao');
   const known = new Set(ai.split(/\r?\n/).map(line => line.trim().replace(/^#\s*/, '').toLowerCase()));
@@ -316,11 +224,9 @@ export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRu
     extraGroups.delete(label);
   }
   apple.text = appleText + '\n\n';
-  if (prefixGroups.size) {
-    const ordered = [...prefixGroups].sort(([a],[b]) => a.localeCompare(b,'en'));
-    const prefix = ordered.map(([label,rules]) => ['# > ' + label,...rules].join('\n')).join('\n\n');
-    apple.text = prefix + '\n\n' + apple.text;
-  }
+  // Unmatched prefix groups belong to Proxy.list. Keep them in the
+  // coverage check so Geosite cannot add them back to Intelligence.
+  for (const rules of prefixGroups.values()) proxyRemainder.push(...rules);
   const preferred = ['Apple Intelligence','Anthropic','OpenAI','OpenRouter','Alphabet','Meta',
     'Microsoft','xAI','Cloudflare','PayPal','TikTok','T-Mobile','Cursor','Zed','Groq','JetBrains AI','Perplexity'];
   const rank = new Map(preferred.map((name,index) => [name,index]));
@@ -353,7 +259,7 @@ function missingDomainRules(text, rules) {
 
 // Match the Geosite2Surge approximation. Surge wildcards cannot require digits.
 const chatgptPattern = String.raw`DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$`;
-export function insertGeositeAI(text, source) {
+export function insertGeositeAI(text, source, proxyRemainder = []) {
   const disabled = new Set(text.split(/\r?\n/)
     .filter(line => /^#\s*DOMAIN/.test(line))
     .map(line => line.replace(/^#\s*/, '').trim().toLowerCase()));
@@ -369,7 +275,8 @@ export function insertGeositeAI(text, source) {
       throw new Error('Unsupported category-ai-!cn rule: ' + rule);
     }
   }
-  const missing = missingDomainRules(text, rules.filter(rule => !disabled.has(rule.toLowerCase())));
+  const coverage = [text, ...proxyRemainder].join('\n');
+  const missing = missingDomainRules(coverage, rules.filter(rule => !disabled.has(rule.toLowerCase())));
   if (!missing.length) return text;
   return text.trimEnd() + '\n\n# > Geosite category-ai-!cn\n' + missing.join('\n') + '\n';
 }
@@ -425,10 +332,12 @@ export async function main() {
     .filter(block => /^# > TikTok[ \t]*\r?$/m.test(block));
   if (tiktokSections.length !== 1 || !/^DOMAIN(?:-[A-Z]+)?,/m.test(tiktokSections[0]))
     throw new Error('Missing, empty or duplicate upstream TikTok section');
-  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tiktokSections[0],tmobile,youtubeRules,proxyOnly);
+  const proxyRemainder = [];
+  const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tiktokSections[0],tmobile,youtubeRules,proxyOnly,proxyRemainder);
   if (geosite.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < 100)
     throw new Error('Unexpectedly small category-ai-!cn list');
-  const result = insertGeositeAI(insertYouTube(base,youtube), geosite);
+  const withYouTube = insertYouTube(base,youtube);
+  const result = insertGeositeAI(withYouTube, geosite, proxyRemainder);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);

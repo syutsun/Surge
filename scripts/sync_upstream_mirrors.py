@@ -44,6 +44,8 @@ def proxy_remainder(upstream, intelligence, before_telegram):
     included = {key for line in intelligence.splitlines() if (key := rule_key(line))}
     if not included:
         raise ValueError("No active Intelligence rules")
+    labels = json.loads(Path("config/Proxy-labels.json").read_text(encoding="utf-8"))
+    prefix = {}
     result = ["# Proxy"]
     heading = "# Proxy"
     last_heading = heading
@@ -62,10 +64,19 @@ def proxy_remainder(upstream, intelligence, before_telegram):
         if key in reserved:
             moved[reserved[key]] = line
             continue
+        if heading == "# Proxy":
+            rule = line.split(" //", 1)[0].strip()
+            host = rule.split(",")[1]
+            prefix.setdefault(labels.get(host, host), []).append(rule)
+            continue
         if heading != last_heading:
             result.extend(["", heading])
             last_heading = heading
         result.append("# " + line if heading == "# > Telegram" else line)
+    grouped = []
+    for label in sorted(prefix, key=str.casefold):
+        grouped.extend(["", "# > " + label, *prefix[label]])
+    result[1:1] = grouped
     position = result.index("# > Telegram") - 1 if "# > Telegram" in result else len(result)
     blocks = []
     for label in before_telegram:
