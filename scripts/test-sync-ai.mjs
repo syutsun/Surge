@@ -45,7 +45,7 @@ test('Geosite supplements preserve exclusions and distinguish hosts from suffixe
   const rules = ['DOMAIN-SUFFIX,example.org','DOMAIN,api.existing.net','DOMAIN-SUFFIX,gemini.google.com',
     'DOMAIN,disabled.example','DOMAIN-SUFFIX,muse.ai','DOMAIN-SUFFIX,muse.ai'].join('\n');
   const result = insertGeositeAI(base, rules);
-  assert.equal(result, base + '\n# > Geosite category-ai-!cn\nDOMAIN-SUFFIX,example.org\nDOMAIN-SUFFIX,muse.ai\n');
+  assert.equal(result, base + '\n# > example.org\nDOMAIN-SUFFIX,example.org\n\n# > muse.ai\nDOMAIN-SUFFIX,muse.ai\n');
   assert.equal(insertGeositeAI(result, rules), result);
 });
 
@@ -55,4 +55,17 @@ test('Geosite converts the ChatGPT pattern and rejects unexpected rules', () => 
   for (const line of ['DOMAIN-REGEX,^unknown$', 'DOMAIN,host.example,REJECT', '<html>']) {
     assert.throws(() => insertGeositeAI('', line), /Unsupported/);
   }
+});
+
+test('Geosite reuses product and provider headings and respects Proxy ownership', () => {
+  const base = '# Anthropic\n# > Claude\nDOMAIN-SUFFIX,claude.ai\n\n# Meta\n# > Muse\nDOMAIN-SUFFIX,muse.ai\n# > Meta\nDOMAIN-SUFFIX,meta.ai\n\n# xAI\nDOMAIN-SUFFIX,x.ai\n# > X (Twitter)\nDOMAIN-SUFFIX,x.com\n';
+  const source = ['grokbot.com','llama.com','claude.app','dify.ai','api.claude.ai','claude.app','suno.com','suno.ai']
+    .map(host => 'DOMAIN-SUFFIX,' + host).join('\n');
+  const result = insertGeositeAI(base, source, ['DOMAIN-SUFFIX,dify.ai']);
+  const expected = base.replace('claude.ai', 'claude.ai\nDOMAIN-SUFFIX,claude.app')
+    .replace('meta.ai', 'meta.ai\nDOMAIN-SUFFIX,llama.com')
+    .replace('x.ai', 'x.ai\nDOMAIN-SUFFIX,grokbot.com') + '\n# > Suno\nDOMAIN-SUFFIX,suno.com\nDOMAIN-SUFFIX,suno.ai\n';
+  assert.equal(result, expected);
+  assert.equal(insertGeositeAI(result, source, ['DOMAIN-SUFFIX,dify.ai']), result);
+  assert.equal(insertGeositeAI(base, 'DOMAIN-SUFFIX,api.claude.ai'), base);
 });

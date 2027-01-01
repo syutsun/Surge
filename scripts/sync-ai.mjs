@@ -257,6 +257,54 @@ function missingDomainRules(text, rules) {
   return missing;
 }
 
+// The flat Geosite feed carries no service labels. This map only names
+// groups; the live feed determines which domains are actually included.
+const geositeGroups = JSON.parse(await readFile(new URL('../config/Geosite-AI-groups.json', import.meta.url), 'utf8'));
+const serviceByHost = new Map();
+for (const [service, hosts] of Object.entries(geositeGroups)) {
+  for (const host of hosts) {
+    if (serviceByHost.has(host)) throw new Error('Duplicate Geosite label for ' + host);
+    serviceByHost.set(host, service);
+  }
+}
+
+function groupGeositeRules(text, missing) {
+  const blocks = text.trimEnd().split(/(?=^# (?:> )?[^,\n]+$)/m);
+  const destinations = new Map();
+  for (const [index, block] of blocks.entries()) {
+    const header = block.match(/^# (> )?([^,\n]+)$/m);
+    if (!header) continue;
+    const name = header[2].trim().toLowerCase();
+    // A product heading may repeat its parent name, e.g. Meta.
+    if (!destinations.has(name) || header[1]) destinations.set(name, index);
+  }
+  const additions = new Map();
+  const extra = new Map();
+  for (const rule of missing) {
+    const host = rule.split(',')[1].toLowerCase();
+    let domain = host;
+    while (domain.includes('.') && !serviceByHost.has(domain)) domain = domain.slice(domain.indexOf('.') + 1);
+    const label = serviceByHost.get(domain) || host;
+    const target = destinations.get(label.toLowerCase()) ?? destinations.get(host.split('.')[0]);
+    if (target === undefined) {
+      if (!extra.has(label)) extra.set(label, []);
+      extra.get(label).push(rule);
+    } else {
+      if (!additions.has(target)) additions.set(target, []);
+      additions.get(target).push(rule);
+    }
+  }
+  const updated = blocks.map((block, index) => {
+    const rules = additions.get(index);
+    if (!rules) return block;
+    const body = block.trimEnd();
+    return body + '\n' + rules.join('\n') + block.slice(body.length);
+  }).join('');
+  const tail = [...extra].sort(([a], [b]) => a.localeCompare(b, 'en'))
+    .map(([label, rules]) => ['# > ' + label, ...rules].join('\n'));
+  return [updated, ...tail].filter(Boolean).join('\n\n') + '\n';
+}
+
 // Match the Geosite2Surge approximation. Surge wildcards cannot require digits.
 const chatgptPattern = String.raw`DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$`;
 export function insertGeositeAI(text, source, proxyRemainder = []) {
@@ -278,7 +326,7 @@ export function insertGeositeAI(text, source, proxyRemainder = []) {
   const coverage = [text, ...proxyRemainder].join('\n');
   const missing = missingDomainRules(coverage, rules.filter(rule => !disabled.has(rule.toLowerCase())));
   if (!missing.length) return text;
-  return text.trimEnd() + '\n\n# > Geosite category-ai-!cn\n' + missing.join('\n') + '\n';
+  return groupGeositeRules(text, missing);
 }
 
 export function insertYouTube(text, source) {
