@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeRules,sections } from './sync-ai.mjs';
+import { mergeRules,sections,insertGeositeAI } from './sync-ai.mjs';
 const upstream='# First\n'+Array.from({length:30},(_,i)=>'DOMAIN,host'+i+'.test').join('\n')+'\n\n# OpenAI\nDOMAIN,upstream-openai.test\n\n# OpenRouter\nDOMAIN,upstream-router.test\n\n# Last\nDOMAIN,tail.test\n';
 const personal='# OpenAI\n#DOMAIN,disabled.test\n# DOMAIN,disabled-with-space.test\nDOMAIN,personal-openai.test\n# OpenRouter\nDOMAIN,personal-router.test\n';
 test('replaces only the two personal sections, preserving comments',()=>{
@@ -38,4 +38,21 @@ test('personal edits become the new preserved values',()=>{
  const result=mergeRules(upstream,changed);
  assert.ok(result.includes('DOMAIN,new-personal.test'));
  assert.ok(!result.includes('DOMAIN,personal-openai.test'));
+});
+
+test('Geosite supplements preserve exclusions and distinguish hosts from suffixes', () => {
+  const base = 'DOMAIN,example.org\nDOMAIN-SUFFIX,existing.net\nDOMAIN-KEYWORD,google\n# DOMAIN,disabled.example\n';
+  const rules = ['DOMAIN-SUFFIX,example.org','DOMAIN,api.existing.net','DOMAIN-SUFFIX,gemini.google.com',
+    'DOMAIN,disabled.example','DOMAIN-SUFFIX,muse.ai','DOMAIN-SUFFIX,muse.ai'].join('\n');
+  const result = insertGeositeAI(base, rules);
+  assert.equal(result, base + '\n# > Geosite category-ai-!cn\nDOMAIN-SUFFIX,example.org\nDOMAIN-SUFFIX,muse.ai\n');
+  assert.equal(insertGeositeAI(result, rules), result);
+});
+
+test('Geosite converts the ChatGPT pattern and rejects unexpected rules', () => {
+  const pattern = String.raw`DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$`;
+  assert.match(insertGeositeAI('', pattern), /DOMAIN-WILDCARD,chatgpt-async-webps-prod-\?\*-\?\*\.webpubsub\.azure\.com/);
+  for (const line of ['DOMAIN-REGEX,^unknown$', 'DOMAIN,host.example,REJECT', '<html>']) {
+    assert.throws(() => insertGeositeAI('', line), /Unsupported/);
+  }
 });

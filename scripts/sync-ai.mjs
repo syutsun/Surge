@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 export const SOURCE='https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/AI.list';
+const GEOSITE_AI = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-!cn.list';
 export const PERSONAL='config/AI-personal.list';
 const HEADERS=['OpenAI','OpenRouter'];
 export function sections(text) {
@@ -261,9 +262,8 @@ export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRu
   }
   const meta = parsed.parts.find(part => part.name === 'Meta');
   if (meta) {
-    const lines = meta.text.trimEnd().split('\n').slice(1)
-      .filter(line => line !== 'DOMAIN-SUFFIX,muse.ai');
-    const muse = ['accountkit.com','f8.com','meta.com','readyatdawn.com','rocksdb.org']
+    const lines = meta.text.trimEnd().split('\n').slice(1);
+    const muse = ['muse.ai','accountkit.com','f8.com','meta.com','readyatdawn.com','rocksdb.org']
       .map(host => 'DOMAIN-SUFFIX,' + host).filter(rule => lines.includes(rule));
     const rest = lines.filter(line => !muse.includes(line));
     // Drop subsection titles emptied by regrouping.
@@ -331,10 +331,7 @@ export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRu
   return base.trimEnd() + '\n\n' + sorted.map(([label,rules]) =>
     ['# > ' + label,...rules].join('\n')).join('\n\n') + '\n';
 }
-export function insertYouTube(text, source) {
-  validateLines(source);
-  const rules = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
-  if (!rules.length || !source.startsWith('# > YouTube')) throw new Error('Invalid YouTube ruleset');
+function missingDomainRules(text, rules) {
   const existing = text.split('\n').filter(line => line && !line.startsWith('#')).map(line => line.toLowerCase().split(','));
   const missing = [];
   for (const rule of rules) {
@@ -351,6 +348,37 @@ export function insertYouTube(text, source) {
       existing.push([kind,host,option]);
     }
   }
+  return missing;
+}
+
+// Match the Geosite2Surge approximation. Surge wildcards cannot require digits.
+const chatgptPattern = String.raw`DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$`;
+export function insertGeositeAI(text, source) {
+  const disabled = new Set(text.split(/\r?\n/)
+    .filter(line => /^#\s*DOMAIN/.test(line))
+    .map(line => line.replace(/^#\s*/, '').trim().toLowerCase()));
+  const rules = [];
+  for (const raw of source.split(/\r?\n/)) {
+    const rule = raw.trim();
+    if (!rule || rule.startsWith('#')) continue;
+    if (rule === chatgptPattern) {
+      rules.push('DOMAIN-WILDCARD,chatgpt-async-webps-prod-?*-?*.webpubsub.azure.com');
+    } else if (/^DOMAIN(?:-SUFFIX)?,[a-z0-9_-]+(?:\.[a-z0-9_-]+)+$/i.test(rule)) {
+      rules.push(rule);
+    } else {
+      throw new Error('Unsupported category-ai-!cn rule: ' + rule);
+    }
+  }
+  const missing = missingDomainRules(text, rules.filter(rule => !disabled.has(rule.toLowerCase())));
+  if (!missing.length) return text;
+  return text.trimEnd() + '\n\n# > Geosite category-ai-!cn\n' + missing.join('\n') + '\n';
+}
+
+export function insertYouTube(text, source) {
+  validateLines(source);
+  const rules = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  if (!rules.length || !source.startsWith('# > YouTube')) throw new Error('Invalid YouTube ruleset');
+  const missing = missingDomainRules(text, rules);
   if (!missing.length) return text;
   const parts = sections(text);
   const alphabet = parts.parts.find(part => part.name === 'Alphabet');
@@ -379,10 +407,11 @@ export async function main() {
   const manifest = JSON.parse(await readFile('config/Upstream-mirrors.json','utf8'));
   const proxySpec = manifest.find(spec => spec.path === 'Ruleset/Proxy.list');
   const paypalSpec = manifest.find(spec => spec.path === 'Ruleset/PayPal.list');
-  const [upstream,personal,google,proxy,paypal,tmobile,youtube,streaming] = await Promise.all([
+  const [upstream,personal,google,proxy,paypal,tmobile,youtube,streaming,geosite] = await Promise.all([
     download(SOURCE),readFile(PERSONAL,'utf8'),readFile('Ruleset/Google.list','utf8'),download(proxySpec.url),download(paypalSpec.url),
     readFile('Ruleset/T-Mobile.list','utf8'),readFile('Ruleset/Streaming/YouTube.list','utf8'),
-    download('https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Streaming/!CN.list')
+    download('https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Streaming/!CN.list'),
+    download(GEOSITE_AI)
   ]);
   if (proxy.split(/\r?\n/,1)[0] !== proxySpec.header ||
       proxy.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < proxySpec.minimum)
@@ -397,7 +426,9 @@ export async function main() {
   if (tiktokSections.length !== 1 || !/^DOMAIN(?:-[A-Z]+)?,/m.test(tiktokSections[0]))
     throw new Error('Missing, empty or duplicate upstream TikTok section');
   const base=supplement(mergeRules(upstream,personal),google,proxy,paypal,tiktokSections[0],tmobile,youtubeRules,proxyOnly);
-  const result=insertYouTube(base,youtube);
+  if (geosite.split(/\r?\n/).filter(line => line.startsWith('DOMAIN')).length < 100)
+    throw new Error('Unexpectedly small category-ai-!cn list');
+  const result = insertGeositeAI(insertYouTube(base,youtube), geosite);
   const output='Ruleset/Intelligence.list';
   await writeFile(output+'.tmp',result);
   await rename(output+'.tmp',output);
