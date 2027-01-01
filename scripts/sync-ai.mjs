@@ -169,10 +169,12 @@ export function supplement(ai, google, proxy, paypal, tiktok, tmobile, youtubeRu
   }
   const meta = parsed.parts.find(part => part.name === 'Meta');
   if (meta) {
-    const lines = meta.text.trimEnd().split('\n').slice(1)
-      .filter(line => line !== 'DOMAIN-SUFFIX,muse.ai');
+    const lines = meta.text.trimEnd().split('\n').slice(1);
     const muse = ['accountkit.com','f8.com','meta.com','readyatdawn.com','rocksdb.org']
       .map(host => 'DOMAIN-SUFFIX,' + host).filter(rule => lines.includes(rule));
+    const museRule = 'DOMAIN-SUFFIX,muse.ai';
+    muse.unshift(museRule);
+    known.add(museRule.toLowerCase());
     const rest = lines.filter(line => !muse.includes(line));
     // Drop subsection titles emptied by regrouping.
     const body = rest.filter((line,i) => !line.startsWith('# > ') ||
